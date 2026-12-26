@@ -761,6 +761,7 @@ function Hit(object, color, alt)
 
     if drawcard.hasTag("seven") then
         ResetPlayerCards(color, function(obj) return not obj.tagSet["action"] end)
+        ActionBlocker.discardFor(color)
     end
 
     if drawcard.hasTag("action") or (drawcard.hasTag("modifier") and (tonumber(drawcard.getDescription()) or 1) < 1) then

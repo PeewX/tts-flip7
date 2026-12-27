@@ -685,7 +685,7 @@ function CountItems()
     UpdateScoreBoard()
 
     if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.ROUND then
-        if AllPlayersDone() then AutostartNextRound() end
+        if #getSeatedPlayers() > 0 and AllPlayersDone() then AutostartNextRound() end
     end
 end
 
@@ -984,8 +984,10 @@ function UpdateScoreBoard()
     end
 
     table.sort(activePlayers, function(a, b) return a.total.text > b.total.text end)
-    HighestPlayer = activePlayers[1].index
-    LowestPlayer = activePlayers[#activePlayers].index
+    if #activePlayers > 0 then
+        HighestPlayer = activePlayers[1].index
+        LowestPlayer = activePlayers[#activePlayers].index
+    end
 
     -- workaround, since new updates to the height will reset the ui position on the screen
     -- reset table height only if player count changes

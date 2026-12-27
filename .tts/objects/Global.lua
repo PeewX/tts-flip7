@@ -987,6 +987,13 @@ function UpdateScoreBoard()
     HighestPlayer = activePlayers[1].index
     LowestPlayer = activePlayers[#activePlayers].index
 
+    -- workaround, since new updates to the height will reset the ui position on the screen
+    -- reset table height only if player count changes
+    local newTableHeight = 40 + (#activePlayers * 24)
+    if (tonumber(UI.getAttribute("table", "height")) ~= newTableHeight) then
+        UI.setAttribute("table", "height", newTableHeight)
+    end
+
     UI.setAttribute("table", "height", 40 + (#activePlayers * 24))
     for i, player in ipairs(activePlayers) do
         UI.setAttribute(("player%d"):format(i), "active", "true")

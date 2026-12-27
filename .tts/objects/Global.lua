@@ -994,7 +994,6 @@ function UpdateScoreBoard()
         UI.setAttribute("table", "height", newTableHeight)
     end
 
-    UI.setAttribute("table", "height", 40 + (#activePlayers * 24))
     for i, player in ipairs(activePlayers) do
         UI.setAttribute(("player%d"):format(i), "active", "true")
         UI.setAttributes(("player%d-name"):format(i), player.name)

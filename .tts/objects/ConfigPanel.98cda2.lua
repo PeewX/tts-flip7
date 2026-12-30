@@ -5,6 +5,7 @@ GameOptionDefinitions = {
     --{id = "NextGamePlayer", label = "Next game starting player", description = "", type = "selection", default = 1, selection = {"Random", "Next", "Lowest", "Highest"}},
     {id = "Scoreboard", label = "Scoreboard", description = "", type = "bool", default = true},
     {id = "ColoredTokens", label = "Colored tokens", description = "", type = "bool", default = true},
+    {id = "PlayerHighlighting", label = "Player highlighting", description = "Highlights the table lines around the current player", type = "bool", default = true},
     {id = "ActionBlocker", label = "Action card blocker", description = "", type = "bool", default = true},
     {id = "MoveSecondChance", label = "Move Second Chance", description = "", type = "bool", default = true},
     --{id = "CheatMode", label = "Cheat Mode", description = "", type = "bool", default = false},

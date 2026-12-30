@@ -64,6 +64,8 @@ function UpdateGameOptions(options)
     if not GameOptions.ActionBlocker then
         ActionBlocker.reset()
     end
+
+    PlayerHighlighting.highlight()
 end
 
 -- Overwrite getSeatedPlayers to return the colors in correct order
@@ -112,6 +114,7 @@ function onObjectDrop(color, object)
                     playerData.status = PlayerStatus.ActionRequired
                     ActionBlocker.update(object, droppedZone)
                 end
+                PlayerHighlighting.update()
             end
         end
     end
@@ -544,10 +547,22 @@ function GetAllPlayerObjects(color, unbundled)
     return unbundled and UnbundleObjects(playerObjects) or playerObjects
 end
 
+-- True as soon as CountItems can see the card
+function HasCardArrived(color, card)
+    if not IsObject(card) then return true end
+    if card.is_face_down then return false end
+
+    for _, object in pairs(GetAllPlayerObjects(color)) do
+        if object == card then return true end
+    end
+    return false
+end
+
 function CountItems()
     if WaitForNewRound then return end
 
     local anyDuplicate = false
+    local bustPlayer = nil
     for _, color in pairs(PLAYER_COLORS) do
         local score, numberSum, plusSum, numbercardCount, mult = 0, 0, 0, 0, 1
         local allObjects = GetAllPlayerObjects(color, true)
@@ -635,6 +650,7 @@ function CountItems()
             ::continue::
         end
 
+        if hasDuplicateNumber then bustPlayer = bustPlayer or color end
         if not hasDuplicateNumber and not ActionBlocker.isBlocked(color) and PlayerData[color].status == PlayerStatus.ActionRequired then
             PlayerData[color].status = PlayerData[color].resetState or PlayerStatus.Active
         end
@@ -681,6 +697,7 @@ function CountItems()
     end
 
     if not anyDuplicate then HasBeenPewd = nil end
+    PlayerHighlighting.setBustPlayer(bustPlayer)
 
     UpdateScoreBoard()
 
@@ -721,6 +738,7 @@ function Bust(object, color, alt)
 
     CreateTokenForPlayer(color, BustedBag)
     ResetPlayerCards(color, function(obj) return obj.tagSet["action"] end, true)
+    PlayerHighlighting.update(color)
 end
 
 function Stay(object, color, alt)
@@ -741,6 +759,7 @@ function Stay(object, color, alt)
 
     CreateTokenForPlayer(color, StayBag)
     ResetPlayerCards(color, function(obj) return obj.tagSet["action"] end, true)
+    PlayerHighlighting.update(color)
 end
 
 function Hit(object, color, alt)
@@ -837,6 +856,14 @@ function Hit(object, color, alt)
             end
         end
     end
+
+    -- Turn will move on after card landed, CountItems must see a duplicate first
+    local turnOwner = ActionBlocker.owner or color
+    local function endTurn()
+        CountItems()
+        PlayerHighlighting.update(turnOwner)
+    end
+    Wait.condition(endTurn, function() return HasCardArrived(color, drawcard) end, 2, endTurn)
 end
 
 function GetSecondChances(color)
@@ -965,6 +992,9 @@ function ShiftStartingPlayer(init)
 
         local player = Player[seatedPlayers[StartingPlayer]]
         CreateTokenForPlayer(player.color, NextPlayerBag)
+        PlayerHighlighting.CurrentPlayer = player.color
+        PlayerHighlighting.BustPlayer = nil
+        PlayerHighlighting.highlight(player.color)
         broadcastToAll(("%s begins.."):format(player.steam_name or player.color), player.color)
     end
 end
@@ -1119,20 +1149,25 @@ function PrintDebugLogs()
         --["NextPlayerStartToken"]=IsObject(NextPlayerStartToken),
         ["WaitForNewRound"]=WaitForNewRound,
         ["BrutalScoreDecision"]=BrutalScoreDecision,
-        ["ActionBlocker"]=ActionBlocker,
-        ["GameOptions"]=GameOptions
+        --["ActionBlocker"]=ActionBlocker,
+        ["GameOptions"]=GameOptions,
     }
     printToColor(JSON.encode_pretty(flags), "White")
 end
 
 --- Action Card Blocker
-ActionBlocker = {}
+ActionBlocker = {
+    cards = {},
+    owner = nil -- player who drew the first open card
+}
 
 function ActionBlocker.reset()
     ActionBlocker.cards = {}
+    ActionBlocker.owner = nil
 end
 
 function ActionBlocker.add(color, object)
+    if #ActionBlocker.cards == 0 then ActionBlocker.owner = color end
     local new = {by = color, src = object.guid}
     table.insert(ActionBlocker.cards, new)
 end
@@ -1210,4 +1245,140 @@ function ActionBlocker.HighlightCard(fromColor)
     if not ActionBlocker.isBlocked() then return end
     local actionCard = getObjectFromGUID(ActionBlocker.get().src) or ActionBlocker.get().inDeck
     PingAndHighlightObject(fromColor, actionCard)
+end
+
+-- PlayerHighlighting
+PlayerHighlighting = {
+    -- Player state
+    CurrentPlayer = nil,
+    BustPlayer = nil, -- has an unresolved duplicate
+
+    -- Highlighting
+    MARKER = 0.5137, -- line thickness, should be an uncommon value to differentiate from real drawings
+    Y = 1.55,
+    LINE_SETS = {
+        ["White"] = {color = {1, 1, 1}, lines = {
+            {{-4.51, -10.89}, {-12.33, -29.77}},
+            {{4.51, -10.89}, {12.33, -29.77}}
+        }},
+        ["Yellow"] = {color = {1, 0.99, 0.6}, lines = {
+            {{-10.89, -4.51}, {-29.77, -12.33}},
+            {{-4.51, -10.89}, {-12.33, -29.77}}
+        }},
+        ["Red"] = {color = {1, 0.78, 0.78}, lines = {
+            {{-10.89, 4.51}, {-29.77, 12.33}},
+            {{-10.89, -4.51}, {-29.77, -12.33}}
+        }},
+        ["Purple"] = {color = {0.89, 0.72, 1}, lines = {
+            {{-4.51, 10.89}, {-12.33, 29.77}},
+            {{-10.89, 4.51}, {-29.77, 12.33}}
+        }},
+        ["Green"] = {color = {0.71, 1, 0.71}, lines = {
+            {{4.51, 10.89}, {12.33, 29.77}},
+            {{-4.51, 10.89}, {-12.33, 29.77}}
+        }},
+        ["Pink"] = {color = {1, 0.75, 0.93}, lines = {
+            {{10.89, 4.51}, {29.77, 12.33}},
+            {{4.51, 10.89}, {12.33, 29.77}}
+        }},
+        ["Blue"] = {color = {0.71, 0.85, 1}, lines = {
+            {{10.89, -4.51}, {29.77, -12.33}},
+            {{10.89, 4.51}, {29.77, 12.33}}
+        }},
+        ["Orange"] = {color = {1, 0.73, 0.59}, lines = {
+            {{4.51, -10.89}, {12.33, -29.77}},
+            {{10.89, -4.51}, {29.77, -12.33}}
+        }}
+    }
+}
+
+-- Call after a player acted or an action card moved
+function PlayerHighlighting.update(color)
+    if Flip7Reached then return end
+    if PlayerHighlighting.BustPlayer then return end
+
+    local turnOwner = ActionBlocker.owner or color or PlayerHighlighting.CurrentPlayer
+    if ActionBlocker.isBlocked() then
+        PlayerHighlighting.CurrentPlayer = turnOwner
+    else
+        -- next turn follows the player who drew the action card, not its target
+        PlayerHighlighting.CurrentPlayer = PlayerHighlighting.getNextSeatedPlayer(turnOwner)
+        ActionBlocker.owner = nil
+    end
+
+    PlayerHighlighting.highlight()
+end
+
+-- CountItems passes the player with an open duplicate, nil if there is none
+function PlayerHighlighting.setBustPlayer(color)
+    local previous = PlayerHighlighting.BustPlayer
+    if color == previous then return end
+
+    PlayerHighlighting.BustPlayer = color
+    if color then
+        PlayerHighlighting.highlight()
+    else
+        PlayerHighlighting.update(previous)
+    end
+end
+
+-- IsPlayerDoneWithRound is too early here, resolved action cards still slide to the discard pile
+function PlayerHighlighting.canTakeTurn(color)
+    if not Player[color].seated then return false end
+
+    local playerData = PlayerData[color]
+    local status = playerData.status
+    -- CountItems restores the old status with a delay
+    if status == PlayerStatus.ActionRequired then status = playerData.resetState or PlayerStatus.Active end
+
+    return status ~= PlayerStatus.Stayed and status ~= PlayerStatus.Busted
+end
+
+function PlayerHighlighting.getNextSeatedPlayer(color)
+    local count = #PLAYER_COLORS
+    local start = 0
+    for i, c in ipairs(PLAYER_COLORS) do
+        if c == color then start = i end
+    end
+
+    for offset = 1, count do
+        local nextColor = PLAYER_COLORS[(start + offset - 1) % count + 1]
+        if PlayerHighlighting.canTakeTurn(nextColor) then
+            return nextColor
+        end
+    end
+end
+
+-- Without color, marks who has to act: busted player, action card holder, current player
+function PlayerHighlighting.highlight(color)
+    color = color
+        or PlayerHighlighting.BustPlayer
+        or (ActionBlocker.isBlocked() and ActionBlocker.get().by)
+        or PlayerHighlighting.CurrentPlayer
+    local result = {}
+
+    -- keep everything that isn't from the script
+    for _, line in pairs(Global.getVectorLines() or {}) do
+        if math.abs((line.thickness or 0) - PlayerHighlighting.MARKER) > 0.0005 then
+            table.insert(result, line)
+        end
+    end
+
+    local set = GameOptions.PlayerHighlighting and color and PlayerHighlighting.LINE_SETS[color]
+    if set then
+        for _, line in pairs(set.lines) do
+            local points = {}
+            for _, point in pairs(line) do
+                table.insert(points, {point[1], PlayerHighlighting.Y, point[2]})
+            end
+
+            table.insert(result, {
+                points = points,
+                color = set.color,
+                thickness = PlayerHighlighting.MARKER
+            })
+        end
+    end
+
+    Global.setVectorLines(result)
 end

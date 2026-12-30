@@ -169,7 +169,7 @@ function onLoad()
 
     Score = {} -- could be moved to PlayerData?
     IsBrutal = false -- only available in vengeance mode
-    HasBeenPewd = false
+    HasBeenPewd = nil
     StartingPlayer = -1
 
     -- Init deck with base game
@@ -432,7 +432,7 @@ end
 function NewRoundCheck(object, color, alt)
     if alt then return end
     if WaitForNewRound then
-        if AutostartTimer then 
+        if AutostartTimer then
             Wait.stop(AutostartTimer)
             broadcastToAll(("Autostart canceled by %s"):format(Player[color].steam_name or color))
             HitBtn.call("AutostartCancel", false)
@@ -599,7 +599,7 @@ function CountItems()
                             local broadcastMessage = (hasSecondChance and MSG_2ND_CHANCE or MSG_BUSTED):format(player.steam_name or color)
                             broadcastToAll(broadcastMessage, color)
                             PlayerData[color].status = PlayerStatus.ActionRequired
-                            HasBeenPewd = true
+                            HasBeenPewd = { object.src.guid, seenNumberTableData.obj.guid }
 
                             -- visual notifications
                             object.src.highlightOn("Red", BUSTED_CARD_HIGHLIGHT_DURATION)
@@ -680,7 +680,7 @@ function CountItems()
         PlayerData[color].scoreTile.editButton({index = 0, label = Score[color]})
     end
 
-    if not anyDuplicate then HasBeenPewd = false end
+    if not anyDuplicate then HasBeenPewd = nil end
 
     UpdateScoreBoard()
 
@@ -746,7 +746,13 @@ end
 function Hit(object, color, alt)
     if alt then return end
     if WaitForNewRound then return end
-    if HasBeenPewd then return end
+    if HasBeenPewd then
+        for _, guid in pairs(HasBeenPewd) do
+            local targetObj = getObjectFromGUID(guid)
+            PingAndHighlightObject(color, targetObj)
+        end
+        return
+    end
     if os.time() - LastButtonHit < 0.5 then return end
     if Flip7Reached then return broadcastToColor(MSG_WAIT_ROUND, color) end
     if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end
@@ -851,6 +857,13 @@ function GetSecondChances(color)
     end
 
     return secondChances, topCard
+end
+
+function PingAndHighlightObject(fromColor, targetObj)
+    if not IsObject(targetObj) then return end
+
+    if Player[fromColor].seated then Player[fromColor].pingTable(targetObj.getPosition()) end
+    targetObj.highlightOn("Red", 3)
 end
 
 -- Rotate Offset
@@ -1196,8 +1209,5 @@ end
 function ActionBlocker.HighlightCard(fromColor)
     if not ActionBlocker.isBlocked() then return end
     local actionCard = getObjectFromGUID(ActionBlocker.get().src) or ActionBlocker.get().inDeck
-    if IsObject(actionCard) then
-        if Player[fromColor].seated then Player[fromColor].pingTable(actionCard.getPosition()) end
-        actionCard.highlightOn("Red", 3)
-    end
+    PingAndHighlightObject(fromColor, actionCard)
 end

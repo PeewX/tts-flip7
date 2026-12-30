@@ -989,7 +989,6 @@ function UpdateScoreBoard()
         LowestPlayer = activePlayers[#activePlayers].index
     end
 
-    -- workaround, since new updates to the height will reset the ui position on the screen
     -- reset table height only if player count changes
     local newTableHeight = 40 + (#activePlayers * 24)
     if (tonumber(UI.getAttribute("table", "height")) ~= newTableHeight) then

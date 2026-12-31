@@ -1,8 +1,11 @@
 {
+  "GameAuthor": "PewX [.de]",
+  "GameDescription": "[size=200%][b]Flip7 & Flip7 With A Vengeance (Scripted)[/b][/size]\r\n\r\n[size=125%][b]🚀 Features[/b][/size]\r\n• Including Flip 7 and Flip 7 With A Vengeance\r\n• Featuring 3 (+ Brutal Mode) fully scripted game modes based to the original rules\r\n    - Flip 7\r\n    - Flip 7 With A Vengeance (+ Brutal Mode)\r\n    - Flip 7 Fusion Deck (Combines Flip 7 and Flip 7 With A Vengeance)\r\n• Scoreboard!\r\n    - Shows current round score, total game score, and potential total score\r\n    - Sorts players by highest potential points\r\n    - Visual highlights for Win (> 200 points), Busted and Stay\r\n• Hotkeys\r\n    - Set Hotkeys for Hit, Stay and Bust (Game -> Game Keys)\r\n• Checks if a player draws a duplicate card\r\n    - Broadcast and highlights both cards\r\n    - Pings if a second chance is available\r\n    - Locks interaction until the player either presses [b]Bust[/b] or removes the duplicate (second chance rule)\r\n• Busted and Stayed token in front of players for clearer state visibility (base game + vengeance)\r\n• Begin token at the start of each round to indicate which player begins\r\n• \"Next Round\" Button: Calculate scores and start the next round\r\n    - Confirmation dialog if not everyone has finished the round (stayed/busted)\r\n• \"Reset Game\" Button: Resets scores, decks etc.\r\n    - Only permitted for host and promoted players\r\n    - A random seated player begins\r\n\r\n\r\n[size=125%][b]💡 Notes[/b][/size]\r\nIn Vengeance/Fusion [u]brutal[/u] mode, if you reach Flip 7, you may choose to either take 15 points or subtract 15 points from another player. Buttons will appear beside the score tiles. Press the button only once (the script currently doesn’t prevent multiple clicks), then start the next round. \r\n\r\nFusion Deck: This is not an official game mode, therefore no fixed rules exist. You may need to adjust the rules based on how you prefer to play. However, the Vengeance rules fit really well.\r\n\r\n[size=125%][b]📂 Open Source[/b][/size]\r\nThe mod/script is completely open source on GitHub:\r\nhttps://github.com/PeewX/tts-flip7\r\n\r\n[size=125%][b]❤️ Credits[/b][/size]\r\n[b]Author:[/b] Eric Olsen\r\n[b]Artwork:[/b] O'Neil Mabile\r\n[b]Publisher:[/b] The Op Games\r\n[b]Modder:[/b] [url=https://steamcommunity.com/id/27112012]PewX[/url], [url=https://steamcommunity.com/id/namo1337/]Namo[/url]\r\n[b]Assets:[/b] [url=https://steamcommunity.com/profiles/76561199737459582]Adil3tr[/url]\r\n\r\nOur mod started as a fork of the [url=https://steamcommunity.com/sharedfiles/filedetails/?id=3465756140]original workshop mod by hanul[/url] but has since been almost entirely rewritten from scratch. The main reason for this was our goal to introduce numerous new features and quality‑of‑life improvements. However, the original codebase was in such poor condition due to bad structure, inconsistent naming, lack of documentation, and extensive use of AI‑generated code so that a almost full rewrite became the only practical solution.\r\n\r\nThat said, we want to express our gratitude to the original creators for their foundational work. Especially for creating the initial card decks, game table and player zones. Their efforts provided a solid starting point for our own development.\r\n\r\nI do not own any rights to the content used in this mod; all intellectual property belongs to the credited individuals and entities. This mod is created solely to introduce the game to new players while respecting the work of the original creators. If you enjoy the game, please support them by purchasing it from your local store or via online platforms.\r\n\r\nThis mod is entirely fan-made and is not affiliated with, sponsored, or endorsed by the original creators or publishers of the game.\r\n\r\nIf you are the copyright holder of any material used in this mod and would like it removed, please contact me directly and I will promptly comply with any DMCA takedown request.",
+  "WorkshopID": "3665802379",
   "SaveName": "Flip 7 [Re-Scripted]",
-  "EpochTime": 1772376449,
-  "Date": "3/1/2026 3:47:29 PM",
-  "VersionNumber": "v14.1.8",
+  "EpochTime": 1798674665,
+  "Date": "12/31/2026 12:51:05 AM",
+  "VersionNumber": "v20.0.8",
   "GameMode": "Flip 7",
   "GameType": "Game",
   "GameComplexity": "Low Complexity",
@@ -318,9 +321,9 @@
     "TurnColor": ""
   },
   "DecalPallet": [],
-  "LuaScript": "-- CONSTS\r\nlocal MSG_BUSTED = \"%s got busted!\"\r\nlocal MSG_2ND_CHANCE = \"Time for %s to use their second chance!\"\r\nlocal MSG_WAIT_ROUND = \"Please wait until a new round has started\"\r\nlocal BUSTED_CARD_HIGHLIGHT_DURATION = 3\r\n\r\nDECK_INFO = {\r\n    {Name = \"Flip 7\", ShortName = \"Flip 7\", Tooltip = \"\", Brutal = false},\r\n    {Name = \"Flip 7 With A Vengeance\", ShortName = \"Flip 7 Vengeance\", Tooltip = \"\", Brutal = true},\r\n    {Name = \"Flip 7 Fusion Deck\", ShortName = \"Flip 7 Fusion \", Tooltip = \"Base and Vengeance combined!\", Brutal = true},\r\n}\r\n\r\nPLAYER_COLORS = {\"White\", \"Yellow\", \"Red\", \"Purple\", \"Green\", \"Pink\", \"Blue\", \"Orange\"}\r\nTOKEN_COLORS = {[\"White\"] = {1, 1, 1}, [\"Yellow\"] = {1, 0.99, 0.6}, [\"Red\"] = {1, 0.78, 0.78}, [\"Purple\"] = {0.89, 0.72, 1}, [\"Green\"] = {0.71, 1, 0.71}, [\"Pink\"] = {1, 0.75, 0.93}, [\"Blue\"] = {0.71, 0.85, 1}, [\"Orange\"] = {1, 0.73, 0.59}}\r\n\r\n-- ENUMS\r\nPlayerStatus = {\r\n    Active = 0,\r\n    ActionRequired = 1,\r\n    Stayed = 2,\r\n    Busted = 3\r\n}\r\n\r\nSpecialCards = {\r\n    SecondChance = \"SecondChance\"\r\n}\r\n\r\nDeckModes = {\r\n    Base = 1,\r\n    Vengeance = 2,\r\n    Fusion = 3\r\n}\r\n\r\n-- Globals\r\n\r\nPlayerData = {}\r\nGameOptions = {}\r\nNextPlayerStartToken = nil\r\nAutostartTimer = nil\r\nDebugTimer = nil\r\nWaitForNewRound = true\r\nBrutalScoreDecision = {active = false, by = \"\"}\r\nGameOptions = {}\r\nLastButtonHit = os.time()\r\n\r\nfunction UpdateGameOptions(options)\r\n    GameOptions = options\r\n\r\n    if DebugTimer then Wait.stop(DebugTimer) end\r\n    if GameOptions.Debug then\r\n        DebugTimer = Wait.time(PrintDebugLogs, 10, -1)\r\n    end\r\n\r\n    UI.setAttribute(\"table\", \"active\", tostring(GameOptions.Scoreboard))\r\n\r\n    if GameOptions.Autostart == CONFIG.AUTOSTART.OFF then\r\n        if WaitForNewRound and AutostartTimer then\r\n            Wait.stop(AutostartTimer)\r\n            HitBtn.call(\"AutostartCancel\", false)\r\n            WaitForNewRound = false\r\n        end\r\n    end\r\n\r\n    if not GameOptions.ActionBlocker then\r\n        ActionBlocker.reset()\r\n    end\r\nend\r\n\r\n-- Overwrite getSeatedPlayers to return the colors in correct order\r\nlocal _getSeatedPlayers = getSeatedPlayers\r\nfunction getSeatedPlayers()\r\n    local sortedPlayers = {}\r\n    for _, color in ipairs(PLAYER_COLORS) do\r\n        if Player[color].seated then\r\n            table.insert(sortedPlayers, color)\r\n        end\r\n    end\r\n\r\n    return sortedPlayers\r\nend\r\n\r\nfunction IsSnapPointOccupied(snapPoint)\r\n    local snapPos = snapPoint.position\r\n\r\n    -- get objects near the snap point\r\n    local nearby = UsePhysicsCast({\r\n        origin       = snapPos,\r\n        direction    = {0, 1, 0},\r\n        max_distance = 0\r\n    })\r\n\r\n    for _, v in pairs(nearby) do\r\n        if v.hit_object ~= nil and (v.hit_object.type == \"Deck\" or v.hit_object.type == \"Card\") then\r\n            return true\r\n        end\r\n    end\r\n\r\n    return false\r\nend\r\n\r\nfunction onObjectDrop(color, object)\r\n    if ActionBlocker.isBlocked() and ActionBlocker.isAny(object) then\r\n        local zones = object.getZones()\r\n        if #zones > 0 then\r\n            local droppedZone = zones[1].getGMNotes()\r\n            local playerData = PlayerData[droppedZone]\r\n            if ActionBlocker.get().by ~= droppedZone then\r\n                if droppedZone == \"Discard\" or object:hasTag(\"modifier\") then\r\n                    ActionBlocker.discard(object)\r\n                elseif playerData and playerData.status ~= PlayerStatus.Busted then\r\n                    playerData.resetState = playerData.status\r\n                    playerData.status = PlayerStatus.ActionRequired\r\n                    ActionBlocker.update(object, droppedZone)\r\n                end\r\n            end\r\n        end\r\n    end\r\n\r\n    if DeckMode == DeckModes.Base then return end\r\n\r\n    if object.type == \"Card\" and object.hasTag(\"action\") then\r\n        local tagSet = GenTagSet(object.getTags(), true)\r\n        local description = object.getDescription()\r\n\r\n        if tagSet[\"action\"] and (description == \"Flip3\" or description == \"Flip4\" or description == \"OneMore\") then\r\n            local targetColor = false\r\n            for _, v in pairs(object.getZones()) do if PlayerData[v.getGMNotes()] and v.getGMNotes() ~= color then targetColor = v.getGMNotes() end end\r\n            if targetColor then\r\n                local playerData = PlayerData[targetColor]\r\n                if  IsObject(playerData.token) and (playerData.status == PlayerStatus.Stayed or playerData.status == PlayerStatus.ActionRequired) then\r\n                    playerData.tokenReset = true\r\n                    playerData.token.setColorTint(Color(TOKEN_COLORS[targetColor]):lerp(Color.Black, 0.8))\r\n                end\r\n            end\r\n        end\r\n    end\r\nend\r\n\r\nfunction onObjectLeaveZone(zone, object)\r\n    if DeckMode == DeckModes.Base then return end\r\n    if not IsObject(object) then return end\r\n    if object.type ~= \"Card\" or not object.hasTag(\"action\") then return end\r\n\r\n    local playerColor = zone.getGMNotes()\r\n    if PlayerData[playerColor] and Color.fromString(playerColor) and PlayerData[playerColor].tokenReset then\r\n        if not PlayerHasCard(playerColor, \"action\", {\"Flip3\", \"Flip4\", \"OneMore\"}) then\r\n            PlayerData[playerColor].tokenReset = false\r\n            if IsObject(PlayerData[playerColor].token) then\r\n                PlayerData[playerColor].token.setColorTint(GameOptions.ColoredTokens and TOKEN_COLORS[playerColor] or {1, 1, 1})\r\n            end\r\n        end\r\n    end\r\nend\r\n\r\nfunction onLoad()\r\n    InitPlayerData()\r\n    InitButtonsAndObjects()\r\n    ActionBlocker.reset()\r\n\r\n    Score = {} -- could be moved to PlayerData?\r\n    IsBrutal = false -- only available in vengeance mode\r\n    HasBeenPewd = false\r\n    StartingPlayer = -1\r\n\r\n    -- Init deck with base game\r\n    DeckMode = DeckModes.Base\r\n    Deck2 = GetDrawPile()\r\n    SetModeSelection()\r\n\r\n    local hotKeyFunctions = {\"Hit\", \"Stay\", \"Bust\"}\r\n    for _, func in pairs(hotKeyFunctions) do\r\n        addHotkey(func, function(color, object, pos, keyUp) if keyUp and StartingPlayer > 0 then _G[func](object, color, false) end end, true)\r\n    end\r\n\r\n    Wait.time(CountItems, 0.5, -1)\r\nend\r\n\r\nfunction InitPlayerData()\r\n    -- Sort snap points row-by-row (center → player, left → right)\r\n    local function sortSnapPointsForPlayer(snapPointTable, center, forward)\r\n        -- Right vector (perpendicular to forward)\r\n        local right = Vector(forward.z, 0, -forward.x)\r\n\r\n        for _, sp in ipairs(snapPointTable) do\r\n            local offset = sp.position - center\r\n            sp._depth = offset:dot(forward) -- depth to center\r\n            sp._horizontal = offset:dot(right)\r\n        end\r\n\r\n        -- 1) Rows: closest to center first\r\n        -- 2) Inside row: left to right\r\n        table.sort(snapPointTable, function(a, b)\r\n            if math.abs(a._depth - b._depth) > 0.1 then\r\n                return a._depth > b._depth\r\n            end\r\n            return a._horizontal < b._horizontal\r\n        end)\r\n\r\n        for _, sp in pairs(snapPointTable) do\r\n            sp._depth = nil\r\n            sp._horizontal = nil\r\n        end\r\n    end\r\n\r\n    local snapPoints = Global.getSnapPoints()\r\n    for _, playerColor in pairs(PLAYER_COLORS) do\r\n        local handTransform = Player[playerColor].getHandTransform()\r\n        local angleY = math.rad(handTransform.rotation.y)\r\n        local forward = Vector(math.sin(angleY), 0, math.cos(angleY))\r\n        local center = handTransform.position + forward * 16\r\n\r\n        PlayerData[playerColor] = {\r\n            status = PlayerStatus.Active,\r\n            scoreTile = getObjectsWithAllTags({\"score\", playerColor})[1],\r\n            positionData = {\r\n                handTransform = handTransform,\r\n                angleY = angleY,\r\n                forward = forward,\r\n                center = center\r\n            },\r\n            snapPoints = {\r\n                numbers = {},\r\n                special = {},\r\n                chance = {}\r\n            }\r\n        }\r\n\r\n        local snapPointsNumbers = PlayerData[playerColor].snapPoints.numbers\r\n        local snapPointsSpecial = PlayerData[playerColor].snapPoints.special\r\n        local snapPointsChance = PlayerData[playerColor].snapPoints.chance\r\n\r\n        for _, snapPoint in pairs(snapPoints) do\r\n            local tagSet = GenTagSet(snapPoint.tags)\r\n            if tagSet[playerColor] then\r\n                if tagSet[\"number\"] then table.insert(snapPointsNumbers, snapPoint) end\r\n                if tagSet[\"Special\"] then table.insert(snapPointsSpecial, snapPoint) end\r\n                if tagSet[\"Chance\"] then table.insert(snapPointsChance, snapPoint) end\r\n            end\r\n        end\r\n\r\n        sortSnapPointsForPlayer(snapPointsNumbers, center, forward)\r\n        sortSnapPointsForPlayer(snapPointsSpecial, center, forward)\r\n    end\r\n\r\n    -- save scriptingZone to PlayerData\r\n    for _, v in pairs(getObjects()) do\r\n        if v.type == \"Scripting\" and PlayerData[v.getGMNotes()] then\r\n            PlayerData[v.getGMNotes()].scriptZone = v\r\n        end\r\n    end\r\nend\r\n\r\nfunction InitButtonsAndObjects()\r\n    StartBtn = getObjectFromGUID(\"5324c0\")\r\n    HitBtn = getObjectFromGUID(\"e7358b\")\r\n    Scale = StartBtn.getScale()\r\n    Bound = StartBtn.getBoundsNormalized()\r\n\r\n    StartBtn.call(\"CreateGamemodeSelection\")\r\n\r\n    BaseBag = getObjectFromGUID(\"314599\")\r\n    ExpBag = getObjectFromGUID(\"ff1e2d\")\r\n    StayBag = getObjectFromGUID(\"5e7ab9\")\r\n    BustedBag = getObjectFromGUID(\"5e7ab8\")\r\n    NextPlayerBag = getObjectFromGUID(\"5e7ab7\")\r\n    BaseBag.interactable = false\r\n    ExpBag.interactable = false\r\n    StayBag.interactable = false\r\n    BustedBag.interactable = false\r\n    NextPlayerBag.interactable = false\r\nend\r\n\r\nfunction None() end\r\n\r\nfunction Brutal()\r\n    if not DECK_INFO[DeckMode].Brutal then return end\r\n    IsBrutal = not IsBrutal\r\n    StartBtn.editButton({index = 4, label = (\"Brutal Mode [%s]\"):format(IsBrutal and \"✓\" or \" \")})\r\n    UI.setAttribute(\"state\", \"text\", (\"%s%s\"):format(DECK_INFO[DeckMode].Name, IsBrutal and \" (Brutal)\" or \"\"))\r\nend\r\n\r\nfunction StartGame()\r\n    StartBtn.clearButtons()\r\n    HitBtn.call(\"CreateGameButtons\")\r\n    HitBtn.call(\"CreateScoreTileUI\", {PlayerData, IsBrutal, Scale, Bound})\r\n\r\n    WaitForNewRound = false\r\n    ShiftStartingPlayer(true)\r\nend\r\n\r\nfunction ResetGame(_, color, _)\r\n    if not Player[color].admin then\r\n        broadcastToColor(\"You need to be promoted to use this feature\", color)\r\n        return\r\n    end\r\n\r\n    if os.time() - LastButtonHit < 5 then return end\r\n    LastButtonHit = os.time()\r\n\r\n    -- reset player specific data\r\n    for _, v in pairs(PlayerData) do\r\n        v.status = PlayerStatus.Active\r\n        v.resetState = false\r\n        v.scoreTile.editInput({index = 0, value = 0})\r\n    end\r\n\r\n    -- put all cards back\r\n    local drawDeck = GetDrawPile()\r\n    for _, v in pairs(getObjects()) do\r\n        if v ~= drawDeck and (v.type == \"Deck\" or v.type == \"Card\") then\r\n            v.setPosition({-1.60, 2.3, 1.13})\r\n            v.setRotation({0, 180, 180})\r\n        end\r\n\r\n        -- destroy begin/stay/busted marker\r\n        if v.hasTag(\"token\") then v.destruct() end\r\n    end\r\n\r\n    drawDeck.shuffle()\r\n    WaitForNewRound, AutostartCanceled = false, false\r\n    ShiftStartingPlayer(true)\r\nend\r\n\r\nfunction ModeSelUp()\r\n    DeckMode = DeckMode + 1\r\n    if DeckMode > table.size(DeckModes) then DeckMode = 1 end\r\n    SetModeSelection()\r\nend\r\n\r\nfunction ModeSelDown()\r\n    DeckMode = DeckMode - 1\r\n    if DeckMode < 1 then DeckMode = 3 end\r\n    SetModeSelection()\r\nend\r\n\r\nfunction SetModeSelection()\r\n    if Deck2 then Deck2.destruct() end\r\n\r\n    if DeckMode == DeckModes.Base then\r\n        Deck2 = BaseBag.takeObject()\r\n    elseif DeckMode == DeckModes.Vengeance then\r\n        Deck2 = ExpBag.takeObject()\r\n    elseif DeckMode == DeckModes.Fusion then\r\n        Deck2 = BuildFusionDeck()\r\n    end\r\n\r\n    IsBrutal = false\r\n\r\n    StartBtn.editButton({index = 0, label = DECK_INFO[DeckMode].Name, tooltip = DECK_INFO[DeckMode].Tooltip})\r\n    StartBtn.editButton({index = 4, label = DECK_INFO[DeckMode].Brutal and \"Brutal Mode [ ]\" or \"\"})\r\n    UI.setAttribute(\"state\", \"text\", (\"%s%s\"):format(DECK_INFO[DeckMode].Name, IsBrutal and \" (Brutal)\" or \"\"))\r\n\r\n    Deck2.setPosition({-1.60, 2.1, 1.13})\r\n    Deck2.setRotation({0, 180, 180})\r\n    Deck2.shuffle()\r\nend\r\n\r\nfunction BuildFusionDeck()\r\n    local baseDeck = BaseBag.takeObject()\r\n    local expDeck  = ExpBag.takeObject()\r\n\r\n    if not baseDeck or not expDeck then return end\r\n    local baseData = baseDeck.getData()\r\n    local expData = expDeck.getData()\r\n\r\n    local fusionCardObjects = {}\r\n    local fusionCardIds = {}\r\n    local fusionCustomDeck = {}\r\n\r\n    -- Add filtered cards\r\n    for _, card in pairs(baseData.ContainedObjects) do if FilterFusion(DeckModes.Base, card) then table.insert(fusionCardObjects, card) end end\r\n    for _, card in pairs(expData.ContainedObjects) do if FilterFusion(DeckModes.Vengeance, card) then table.insert(fusionCardObjects, card) end end\r\n\r\n    -- Recreate DeckIDs\r\n    for _, card in ipairs(fusionCardObjects) do table.insert(fusionCardIds, card.CardID) end\r\n\r\n    -- Combine customdecks and replace back covers\r\n    for _, CustomDecks in pairs({baseData.CustomDeck, expData.CustomDeck}) do\r\n        for id, deck in pairs(CustomDecks) do\r\n            if id then\r\n                if deck.BackURL then deck.BackURL = \"https://steamusercontent-a.akamaihd.net/ugc/10220899063260540649/E869999FB450AA4C05C38DBDB4D81496C6A45C3B/\" end\r\n                fusionCustomDeck[id] = deck\r\n            end\r\n        end\r\n    end\r\n\r\n    baseDeck.destruct()\r\n    expDeck.destruct()\r\n\r\n    local fusionData = baseDeck.getData()\r\n    fusionData.ContainedObjects = fusionCardObjects\r\n    fusionData.DeckIDs = fusionCardIds\r\n    fusionData.CustomDeck = fusionCustomDeck\r\n\r\n    baseDeck.destruct()\r\n    expDeck.destruct()\r\n    return spawnObjectData({data = fusionData})\r\nend\r\n\r\nfunction FilterFusion(mode, card)\r\n    local tagSet = GenTagSet(card.Tags, true)\r\n    if mode == DeckModes.Base then\r\n        if tagSet[\"number\"] and tonumber(card.Description) == 7 then return false end\r\n        if tagSet[\"number\"] and tonumber(card.Description) == 0 then return false end\r\n        return true\r\n    end\r\n\r\n    if mode == DeckModes.Vengeance then\r\n        if tagSet[\"number\"] and tonumber(card.Description) == 7 then return true end\r\n        if tagSet[\"number\"] and tonumber(card.Description) == 13 then return true end\r\n        if tagSet[\"special\"] then return true end\r\n        if tagSet[\"zero\"] then return true end\r\n        if tagSet[\"seven\"] then return true end\r\n        if tagSet[\"thirteen\"] then return true end\r\n        return false\r\n    end\r\n\r\n    return false\r\nend\r\n\r\nfunction NewRoundCheck(object, color, alt)\r\n    if alt then return end\r\n    if WaitForNewRound then\r\n        if AutostartTimer then \r\n            Wait.stop(AutostartTimer)\r\n            broadcastToAll((\"Autostart canceled by %s\"):format(Player[color].steam_name or color))\r\n            HitBtn.call(\"AutostartCancel\", false)\r\n            WaitForNewRound = false\r\n            AutostartCanceled = true\r\n        end\r\n        return\r\n    end\r\n    if os.time() - LastButtonHit < 3 then return end\r\n    if AllPlayersDone() then return NewRound() end\r\n    LastButtonHit = os.time()\r\n\r\n    Player[color].showConfirmDialog(\"Not everyone has finished. Start the next round anyway?\", NewRound)\r\nend\r\n\r\nfunction NewRound()\r\n    local posCount = 0.1\r\n    Deck2 = GetDrawPile()\r\n\r\n    for _, color in pairs(PLAYER_COLORS) do\r\n        local playerData = PlayerData[color]\r\n        playerData.status = PlayerStatus.Active\r\n        playerData.resetState = false\r\n\r\n        -- update score\r\n        local currentScore = playerData.scoreTile.getInputs()[1].value\r\n        playerData.scoreTile.editInput({index = 0, value = currentScore + Score[color]})\r\n    end\r\n\r\n    for _, v in pairs(getObjects()) do\r\n        if v ~= Deck2 and (v.type == \"Deck\" or v.type == \"Card\") then\r\n            v.setPosition({2.06, 1.49+posCount, 1.07})\r\n            v.setRotation({0, 180, 0})\r\n            posCount = posCount + 0.1\r\n        end\r\n\r\n        -- destroy begin/stay/busted marker\r\n        if v.hasTag(\"token\") then v.destruct() end\r\n    end\r\n\r\n    -- hide brutal mode extra buttons\r\n    if IsBrutal then\r\n        HitBtn.call(\"ResetBrutalButton\", PlayerData)\r\n        BrutalScoreDecision.active = false\r\n    end\r\n\r\n    WaitForNewRound, AutostartCanceled = false, false\r\n    ShiftStartingPlayer()\r\n    ActionBlocker.reset()\r\n    HitBtn.call(\"AutostartCancel\", false)\r\nend\r\n\r\nfunction SetBrutalModeEndScore(object, color, alt)\r\n    if alt then return end\r\n    if not IsBrutal then return end\r\n    if not BrutalScoreDecision.active then return end\r\n    if not (BrutalScoreDecision.by == color) then return end\r\n    local targetPlayerColor = GetPlayerColorFromTags(GenTagSet(object.getTags(), false))\r\n    if not Player[targetPlayerColor].seated then return end\r\n\r\n    local currentScore = object.getInputs()[1].value\r\n    local modifierValue = targetPlayerColor == color and 15 or -15\r\n\r\n    object.editInput({index = 0, value = currentScore + modifierValue})\r\n    HitBtn.call(\"ResetBrutalButton\", PlayerData)\r\n\r\n    --broadcastToAll((\"%s has made their decision and ends the round\"):format(Player[color].steam_name or color))\r\n    if targetPlayerColor == color then\r\n        broadcastToAll((\"%s takes the 15 points for themselves\"):format(Player[color].steam_name or color))\r\n    else\r\n        broadcastToAll((\"%s removed 15 points from %s\"):format(Player[color].steam_name or color, Player[targetPlayerColor].steam_name or targetPlayerColor))\r\n    end\r\n\r\n    if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.FLIP7 then\r\n        AutostartNextRound()\r\n    end\r\n    UpdateScoreBoard()\r\nend\r\n\r\nfunction UnbundleObjects(objects)\r\n    local unbundledObjects = {}\r\n\r\n    for _, object in pairs(objects) do\r\n        if object.type == \"Card\" then\r\n            table.insert(unbundledObjects, {src = object, is_face_down = object.is_face_down, tagSet = GenTagSet(object.getTags(), true), description = object.getDescription()})\r\n        elseif object.type == \"Deck\" then\r\n            for _, element in pairs(object.getObjects() or {}) do\r\n                -- In a deck you don't actually get an object, just metadata\r\n                table.insert(unbundledObjects, {src = object, is_face_down = object.is_face_down, tagSet = GenTagSet(element.tags, true), description = element.description})\r\n            end\r\n        end\r\n    end\r\n\r\n    return unbundledObjects\r\nend\r\n\r\nfunction GetAllPlayerObjects(color, unbundled)\r\n    local playerObjects = {}\r\n    local scriptZone = PlayerData[color].scriptZone\r\n\r\n    for _, object in pairs(scriptZone.getObjects() or {}) do\r\n        table.insert(playerObjects, object)\r\n    end\r\n\r\n    for _, object in pairs(Player[color].getHandObjects() or {}) do\r\n        table.insert(playerObjects, object)\r\n    end\r\n\r\n    return unbundled and UnbundleObjects(playerObjects) or playerObjects\r\nend\r\n\r\nfunction CountItems()\r\n    if WaitForNewRound then return end\r\n\r\n    local anyDuplicate = false\r\n    for _, color in pairs(PLAYER_COLORS) do\r\n        local score, numberSum, plusSum, numbercardCount, mult = 0, 0, 0, 0, 1\r\n        local allObjects = GetAllPlayerObjects(color, true)\r\n        local hasDuplicateNumber = false\r\n        local seenNumbers = {}\r\n        local hasSecondChance = nil\r\n        local hasLuckyThirteen = false\r\n        local hasTheZero = false\r\n\r\n        -- handle some special card flags before we iterate through all cards\r\n        -- this is necessary to handle edge cases, e.g. player lost a special card during the round\r\n        for _, object in pairs(allObjects) do\r\n            if not object.is_face_down then\r\n                if object.tagSet[\"chance\"] then hasSecondChance = object.src end\r\n                if object.tagSet[\"thirteen\"] then hasLuckyThirteen = true end\r\n                if object.tagSet[\"zero\"] then hasTheZero = true end\r\n            end\r\n        end\r\n\r\n        for _, object in pairs(allObjects) do\r\n            if object.is_face_down then goto continue end\r\n\r\n            if object.tagSet[\"number\"] then\r\n                local number = tonumber(object.description)\r\n\r\n                if number then\r\n                    local seenNumberCount = 0\r\n                    local seenNumberTableData = seenNumbers[number]\r\n                    if seenNumberTableData then\r\n                        seenNumberCount = seenNumberTableData.count\r\n                    end\r\n\r\n                    if seenNumberCount == 0 or (number == 13 and seenNumberCount == 1 and hasLuckyThirteen) then\r\n                        numberSum = numberSum + number\r\n\r\n                        if not seenNumbers[number] then\r\n                            seenNumbers[number] = {}\r\n                        end\r\n\r\n                        seenNumbers[number].count = seenNumberCount + 1\r\n                        -- save the seen object, except for the lucky 13\r\n                        if not object.tagSet[\"thirteen\"] then\r\n                            seenNumbers[number].obj = object.src\r\n                        end\r\n                    else\r\n                        hasDuplicateNumber, anyDuplicate = true, true\r\n                        if not HasBeenPewd then\r\n                            local player = Player[color]\r\n                            local broadcastMessage = (hasSecondChance and MSG_2ND_CHANCE or MSG_BUSTED):format(player.steam_name or color)\r\n                            broadcastToAll(broadcastMessage, color)\r\n                            PlayerData[color].status = PlayerStatus.ActionRequired\r\n                            HasBeenPewd = true\r\n\r\n                            -- visual notifications\r\n                            object.src.highlightOn(\"Red\", BUSTED_CARD_HIGHLIGHT_DURATION)\r\n                            seenNumberTableData.obj.highlightOn(\"Red\", BUSTED_CARD_HIGHLIGHT_DURATION)\r\n                            if hasSecondChance then\r\n                                local pingPosition = hasSecondChance.getPosition()\r\n                                if GameOptions.MoveSecondChance then\r\n                                    local _, topCard = GetSecondChances(color)\r\n                                    if topCard then\r\n                                        pingPosition =  object.src.positionToWorld(Vector(0, 0.5, 2))\r\n                                        topCard.setPositionSmooth(pingPosition, false, false)\r\n                                    end\r\n                                end\r\n\r\n                               if player.seated then player.pingTable(pingPosition) end\r\n                               hasSecondChance.highlightOn(\"White\", BUSTED_CARD_HIGHLIGHT_DURATION)\r\n                            end\r\n                        end\r\n                    end\r\n                end\r\n\r\n                numbercardCount = numbercardCount + 1\r\n\r\n            elseif object.tagSet[\"plus\"]  then\r\n                plusSum = plusSum + (tonumber(object.description) or 0)\r\n\r\n            elseif object.tagSet[\"mult\"] then\r\n                mult = mult * (tonumber(object.description) or 1)\r\n            end\r\n            ::continue::\r\n        end\r\n\r\n        if not hasDuplicateNumber and not ActionBlocker.isBlocked(color) and PlayerData[color].status == PlayerStatus.ActionRequired then\r\n            PlayerData[color].status = PlayerData[color].resetState or PlayerStatus.Active\r\n        end\r\n\r\n        score = math.floor(numberSum * mult + plusSum)\r\n\r\n        if numbercardCount == 7 and not HasBeenPewd then\r\n            if IsBrutal then\r\n                if not BrutalScoreDecision.active then\r\n                    BrutalScoreDecision.active = true\r\n                    BrutalScoreDecision.by = color\r\n                    for _, brutalPlayerColor in pairs(getSeatedPlayers()) do\r\n                        local buttonLabel = brutalPlayerColor == color and \"+15\" or \"-15\"\r\n                        local buttonColor = brutalPlayerColor == color and {0.6, 0.8, 0.6} or {0.8, 0.6, 0.6}\r\n\r\n                        PlayerData[brutalPlayerColor].scoreTile.editButton({index = 2,\r\n                            label = buttonLabel,\r\n                            color = buttonColor,\r\n                            width = 1500,\r\n                            height = 1040\r\n                        })\r\n                    end\r\n                end\r\n            else\r\n                score = score + 15\r\n                broadcastToAll((\"%s has 7 cards and ends the round\"):format(Player[color].steam_name or color))\r\n                if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.FLIP7 then\r\n                    AutostartNextRound()\r\n                end\r\n            end\r\n        end\r\n\r\n        if hasTheZero and numbercardCount < 7 then score = 0 end\r\n        if hasDuplicateNumber and not hasSecondChance then score = 0 end\r\n        Score[color] = IsBrutal and score or math.max(0, score)\r\n\r\n        PlayerData[color].cardCount = numbercardCount\r\n        PlayerData[color].scoreTile.editButton({index = 0, label = Score[color]})\r\n    end\r\n\r\n    if not anyDuplicate then HasBeenPewd = false end\r\n\r\n    UpdateScoreBoard()\r\n\r\n    if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.ROUND then\r\n        if AllPlayersDone() then AutostartNextRound() end\r\n    end\r\nend\r\n\r\nfunction RemoveToken(color, position, object)\r\n    if object and object.type == \"Tile\" and object.hasTag(\"token\") then\r\n        if object.getGMNotes() == color then\r\n            object.destroy()\r\n            PlayerData[color].status = PlayerStatus.Active\r\n            PlayerData[color].resetState = false\r\n        end\r\n    end\r\nend\r\n\r\nfunction Bust(object, color, alt)\r\n    if alt then return end\r\n    if WaitForNewRound then return end\r\n    if os.time() - LastButtonHit < 0.5 then return end\r\n    if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end\r\n    if IsPlayerDoneWithRound(color) then return broadcastToColor(MSG_WAIT_ROUND, color) end\r\n    LastButtonHit = os.time()\r\n\r\n    ActionBlocker.discardFor(color)\r\n\r\n    for _, v in pairs(PlayerData[color].scriptZone.getObjects()) do\r\n        if (v.type == \"Deck\" or v.type == \"Card\") and not v.is_face_down then\r\n            v.flip()\r\n        end\r\n    end\r\n\r\n    local playerData = PlayerData[color]\r\n    playerData.status = PlayerStatus.Busted\r\n\r\n    CreateTokenForPlayer(color, BustedBag)\r\n    ResetPlayerCards(color, function(obj) return obj.tagSet[\"action\"] end, true)\r\nend\r\n\r\nfunction Stay(object, color, alt)\r\n    if alt then return end\r\n    if WaitForNewRound then return end\r\n    if HasBeenPewd then return end\r\n    if os.time() - LastButtonHit < 0.5 then return end\r\n    if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end\r\n    if IsPlayerDoneWithRound(color) then return broadcastToColor(MSG_WAIT_ROUND, color) end\r\n    if PlayerHasCard(color, \"zero\") and not PlayerHasCard(color, \"action\", {\"Freeze\", \"OneMore\"}) then return broadcastToColor(\"You've gotten THE ZERO!\", color) end\r\n    LastButtonHit = os.time()\r\n\r\n    ActionBlocker.discardFor(color)\r\n\r\n    local playerData = PlayerData[color]\r\n    playerData.status = PlayerStatus.Stayed\r\n\r\n    CreateTokenForPlayer(color, StayBag)\r\n    ResetPlayerCards(color, function(obj) return obj.tagSet[\"action\"] end, true)\r\nend\r\n\r\nfunction Hit(object, color, alt)\r\n    if alt then return end\r\n    if WaitForNewRound then return end\r\n    if HasBeenPewd then return end\r\n    if os.time() - LastButtonHit < 0.5 then return end\r\n    if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end\r\n    if IsPlayerDoneWithRound(color) then return broadcastToColor(MSG_WAIT_ROUND, color) end\r\n    LastButtonHit = os.time()\r\n\r\n    if IsObject(NextPlayerStartToken) then NextPlayerStartToken.destruct() end\r\n\r\n    local playerData = PlayerData[color]\r\n    local drawcard = GetDrawPile(true)\r\n    if drawcard == nil then return end\r\n\r\n    if drawcard.hasTag(\"seven\") then\r\n        ResetPlayerCards(color, function(obj) return not obj.tagSet[\"action\"] end)\r\n    end\r\n\r\n    if drawcard.hasTag(\"action\") or (drawcard.hasTag(\"modifier\") and (tonumber(drawcard.getDescription()) or 1) < 1) then\r\n        ActionBlocker.add(color, drawcard)\r\n        playerData.status = PlayerStatus.ActionRequired\r\n    end\r\n\r\n    local targetSnapPoints\r\n    if drawcard.hasTag(\"number\") then\r\n        targetSnapPoints = playerData.snapPoints.numbers\r\n    elseif drawcard.hasTag(\"special\") then\r\n        targetSnapPoints = playerData.snapPoints.special\r\n    end\r\n\r\n    -- SecondChance\r\n    if drawcard.hasTag(\"chance\") then\r\n        local point = playerData.snapPoints.chance[1]\r\n        local _, top = GetSecondChances(color)\r\n        local targetPosition = point.position\r\n        if top then targetPosition = top.positionToWorld(Vector(-1, 0.5, 0)) end\r\n\r\n        drawcard.setPositionSmooth(targetPosition, false, false)\r\n        drawcard.setRotationSmooth(Vector(0, playerData.positionData.handTransform.rotation.y + 180, 0), false, false)\r\n        targetSnapPoints = nil -- we don't need further positioning\r\n    end\r\n\r\n    if targetSnapPoints then\r\n        local foundSpaceForCard = false\r\n        for _, point in ipairs(targetSnapPoints) do\r\n            if not IsSnapPointOccupied(point) then\r\n                drawcard.setPositionSmooth(point.position, false, false)\r\n                drawcard.setRotationSmooth(Vector(0, playerData.positionData.handTransform.rotation.y + 180, 0), false, false)\r\n                foundSpaceForCard = true\r\n                break\r\n            end\r\n        end\r\n\r\n        -- if no more space, just deal to the players hand\r\n        if not foundSpaceForCard then\r\n            drawcard.deal(1, color)\r\n        end\r\n    end\r\n\r\n    -- reshuffle draw deck if empty\r\n    local drawPileHasCards = false\r\n    local objectsNearDrawPile = UsePhysicsCast({\r\n        origin       = {-1.60, 1.83, 1.13},\r\n        max_distance = 3,\r\n    })\r\n\r\n    for _, v in pairs(objectsNearDrawPile) do\r\n        if v.hit_object.type == \"Deck\" then\r\n            drawPileHasCards = true\r\n        end\r\n    end\r\n    if not drawPileHasCards then\r\n        local objectsNearDiscardPile = UsePhysicsCast({\r\n            origin       = {2.06, 1.49, 1.07},\r\n            max_distance = 3\r\n        })\r\n\r\n        for _, v in pairs(objectsNearDiscardPile) do\r\n            if v.hit_object.type == \"Deck\" then\r\n                v.hit_object.setPositionSmooth({-1.60, 2.3, 1.13}, false, true)\r\n                v.hit_object.setRotation({0, 180, 180})\r\n                v.hit_object.shuffle()\r\n            end\r\n        end\r\n    end\r\nend\r\n\r\nfunction GetSecondChances(color)\r\n    local point = PlayerData[color].snapPoints.chance[1]\r\n    local cards = UsePhysicsCast({origin = point.position, size = {4, 2, 1}})\r\n    local topCard = nil\r\n\r\n    local secondChances = {}\r\n    for i, card in ipairs(cards) do\r\n        if card.hit_object.hasTag(\"chance\") then\r\n            table.insert(secondChances, card.hit_object)\r\n\r\n            -- It seems the topmost card is always the first index..\r\n            if i == 1 then\r\n                topCard = (card.hit_object.type == \"Deck\" and card.hit_object.takeObject() or card.hit_object) or card.hit_object\r\n            end\r\n        end\r\n    end\r\n\r\n    return secondChances, topCard\r\nend\r\n\r\n-- Rotate Offset\r\nfunction RotateOffset(x, z, Yangle)\r\n    local rx = math.cos(-Yangle) * x - math.sin(-Yangle) * z\r\n    local rz = math.sin(-Yangle) * x + math.cos(-Yangle) * z\r\n    return Vector(rx, 0, rz)\r\nend\r\n\r\nfunction IsPlayerDoneWithRound(color)\r\n    local playerStatus = PlayerData[color].status\r\n    if DeckMode == DeckModes.Base then\r\n        return playerStatus == PlayerStatus.Busted or playerStatus == PlayerStatus.Stayed\r\n    end\r\n\r\n    if playerStatus == PlayerStatus.Busted then return true end\r\n\r\n    -- In Vengeance and Fusion you may need to hit even if stayed\r\n    if PlayerHasCard(color, \"action\", {\"Flip3\", \"Flip4\", \"OneMore\"}) then return false end\r\n\r\n    return playerStatus == PlayerStatus.Busted or playerStatus == PlayerStatus.Stayed\r\nend\r\n\r\nfunction PlayerHasCard(color, tag, descriptions)\r\n    local allObjects = GetAllPlayerObjects(color, true)\r\n    for _, object in pairs(allObjects) do\r\n        if object.tagSet[tag] and not object.src.held_by_color then\r\n            if descriptions then\r\n                for _, description in pairs(descriptions) do\r\n                    if object.description == description then\r\n                        return true\r\n                    end\r\n                end\r\n            else\r\n                return true\r\n            end\r\n        end\r\n    end\r\n\r\n    return false\r\nend\r\n\r\nfunction ResetPlayerCards(color, filterFunc, smooth)\r\n    local allObjects = GetAllPlayerObjects(color, true)\r\n    for _, object in pairs(allObjects) do\r\n        if not filterFunc or (filterFunc and filterFunc(object)) then\r\n            local posFunc = smooth and \"setPositionSmooth\" or \"setPosition\"\r\n            object.src[posFunc]({2.06, 2.3, 1.07}, false, true)\r\n            object.src.setRotation({0, 180, 0})\r\n        end\r\n    end\r\nend\r\n\r\nfunction AllPlayersDone()\r\n    for color in pairs(PlayerData) do\r\n        if Player[color].seated and not IsPlayerDoneWithRound(color) then return false end\r\n    end\r\n    return true\r\nend\r\n\r\nfunction GetDrawPile(takeCard)\r\n    local deckscan = UsePhysicsCast({origin = {-2, 2, 1}})\r\n\r\n    for _, v in pairs(deckscan) do\r\n        if v.hit_object.type == \"Deck\" or v.hit_object.type == \"Card\" then\r\n            return takeCard and (v.hit_object.type == \"Deck\" and v.hit_object.takeObject() or v.hit_object) or v.hit_object\r\n        end\r\n    end\r\nend\r\n\r\nfunction GetTotalScore(color)\r\n    local inputs = PlayerData[color].scoreTile.getInputs()\r\n    if inputs[1] then\r\n        return tonumber(inputs[1].value) or 0\r\n    end\r\n    return 0\r\nend\r\n\r\nfunction ShiftStartingPlayer(init)\r\n    local seatedPlayers = getSeatedPlayers()\r\n    if #seatedPlayers > 0 then\r\n        if init or (GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.RANDOM) then\r\n            StartingPlayer = math.random(1, #seatedPlayers)\r\n        else\r\n            if GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.CW then\r\n                StartingPlayer = StartingPlayer + 1\r\n            elseif GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.CCW then\r\n                StartingPlayer = StartingPlayer - 1\r\n            elseif GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.HIGHEST then\r\n                StartingPlayer = HighestPlayer and HighestPlayer or math.random(1, #seatedPlayers)\r\n            elseif GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.LOWEST then\r\n                StartingPlayer = LowestPlayer and LowestPlayer or math.random(1, #seatedPlayers)\r\n            end\r\n        end\r\n\r\n        if StartingPlayer > #seatedPlayers then StartingPlayer = 1 end\r\n        if StartingPlayer < 1 then StartingPlayer = #seatedPlayers end\r\n\r\n        local player = Player[seatedPlayers[StartingPlayer]]\r\n        CreateTokenForPlayer(player.color, NextPlayerBag)\r\n        broadcastToAll((\"%s begins..\"):format(player.steam_name or player.color), player.color)\r\n    end\r\nend\r\n\r\nfunction UpdateScoreBoard()\r\n    local activePlayers = {}\r\n    for i, color in ipairs(getSeatedPlayers()) do\r\n        if Player[color].seated then\r\n            local roundScore = Score[color] or 0\r\n            local gameScore = GetTotalScore(color)\r\n            local potentialScore = gameScore + roundScore\r\n\r\n            local textColor = \"#FFFFFF\"\r\n            if PlayerData[color].status == PlayerStatus.ActionRequired then\r\n                textColor = \"#FF8888\"\r\n            elseif potentialScore >= 200 then\r\n                textColor = \"#88CC88\"\r\n            elseif IsPlayerDoneWithRound(color) then\r\n                textColor = \"#AAAAAA\"\r\n            end\r\n\r\n            table.insert(activePlayers, {\r\n                index = i,\r\n                name = {text = \" \" .. Player[color].steam_name, color = textColor},\r\n                round = {text = roundScore, color = textColor},\r\n                game = {text = gameScore, color = textColor},\r\n                total = {text = potentialScore, color = textColor}\r\n            })\r\n        end\r\n    end\r\n\r\n    table.sort(activePlayers, function(a, b) return a.total.text > b.total.text end)\r\n    HighestPlayer = activePlayers[1].index\r\n    LowestPlayer = activePlayers[#activePlayers].index\r\n\r\n    UI.setAttribute(\"table\", \"height\", 40 + (#activePlayers * 24))\r\n    for i, player in ipairs(activePlayers) do\r\n        UI.setAttribute((\"player%d\"):format(i), \"active\", \"true\")\r\n        UI.setAttributes((\"player%d-name\"):format(i), player.name)\r\n        UI.setAttributes((\"player%d-round\"):format(i), player.round)\r\n        UI.setAttributes((\"player%d-game\"):format(i), player.game)\r\n        UI.setAttributes((\"player%d-total\"):format(i), player.total)\r\n    end\r\n\r\n    -- hide all rows without an active player\r\n    for i = #activePlayers + 1, #PLAYER_COLORS do\r\n        UI.setAttribute((\"player%d\"):format(i), \"active\", \"false\")\r\n    end\r\nend\r\n\r\n------ TTS specific utils\r\nfunction IsObject(object)\r\n    return (object and not object.isDestroyed())\r\nend\r\n\r\nfunction UsePhysicsCast(customCastParams)\r\n    return Physics.cast({\r\n        origin       = customCastParams.origin       or {0, 0, 0},\r\n        direction    = customCastParams.direction    or {0, -1, 0},\r\n        type         = customCastParams.type         or 3,\r\n        size         = customCastParams.size         or {1, 1, 1},\r\n        orientation  = customCastParams.orientation  or {0, 0, 0},\r\n        max_distance = customCastParams.max_distance or 1,\r\n        debug        = customCastParams.debug        or false,\r\n    })\r\nend\r\n\r\nfunction AutostartNextRound()\r\n    if AutostartCanceled then return end\r\n    if WaitForNewRound then return end\r\n    if GameOptions.Autostart == CONFIG.AUTOSTART.OFF then return end\r\n    HitBtn.call(\"AutostartCancel\", true)\r\n    WaitForNewRound = true\r\n\r\n    local countdown = GameOptions.AutostartSeconds or 5\r\n    broadcastToAll(\"Next round will start in\")\r\n    broadcastToAll((\"%d..\"):format(countdown))\r\n    AutostartTimer = Wait.time(\r\n        function()\r\n            countdown = countdown - 1\r\n            if countdown == 0 then return NewRound() end\r\n            broadcastToAll((\"%d..\"):format(countdown))\r\n        end, 1, countdown\r\n    )\r\nend\r\n\r\nfunction CreateTokenForPlayer(color, bag)\r\n    local playerData = PlayerData[color]\r\n    local player3DData = playerData.positionData\r\n    local token = bag.takeObject()\r\n    if not token then return end\r\n\r\n    if playerData.token and IsObject(playerData.token) then playerData.token.destruct() end\r\n\r\n    token.setPosition(player3DData.center + RotateOffset(0, 6, player3DData.angleY))\r\n    token.setRotation(Vector(0, player3DData.handTransform.rotation.y + 180, 0))\r\n\r\n    local bagDescription = bag.getDescription()\r\n    if bagDescription == \"begins\" then\r\n        NextPlayerStartToken = token\r\n    else\r\n        token.setGMNotes(color)\r\n        token.addContextMenuItem((\"Unset %s Status\"):format(bagDescription), RemoveToken)\r\n        playerData.token = token\r\n    end\r\n\r\n    if GameOptions.ColoredTokens then\r\n        --local newColor = Color.fromString(color):lerp(Color.White, 0.3)\r\n        token.setColorTint(TOKEN_COLORS[color])\r\n    end\r\n\r\n    Wait.time(function() token.lock() end, 1, 1)\r\nend\r\n\r\nfunction GenTagSet(tags, lowercase)\r\n    local tagSet = {}\r\n    for _, tag in pairs(tags or {}) do tagSet[lowercase and tag:lower() or tag] = true end\r\n    return tagSet\r\nend\r\n\r\nfunction HasTag(tags, tag)\r\n    tag = tag and tag:lower() or \"\"\r\n    for _, t in pairs(tags or {}) do\r\n        if t:lower() == tag then return true end\r\n    end\r\n    return false\r\nend\r\n\r\nfunction GetPlayerColorFromTags(tags)\r\n    for _, color in pairs(PLAYER_COLORS) do\r\n        if tags[color] ~= nil then return color end\r\n    end\r\nend\r\n\r\n------ Utils\r\nfunction table.size(T)\r\n    local count = 0\r\n    for _ in pairs(T) do count = count + 1 end\r\n    return count\r\nend\r\n\r\nfunction PrintDebugLogs()\r\n    local flags = {\r\n        [\"HasBeenPewd\"]=HasBeenPewd,\r\n        --[\"NextPlayerStartToken\"]=IsObject(NextPlayerStartToken),\r\n        [\"WaitForNewRound\"]=WaitForNewRound,\r\n        [\"BrutalScoreDecision\"]=BrutalScoreDecision,\r\n        [\"ActionBlocker\"]=ActionBlocker,\r\n        [\"GameOptions\"]=GameOptions\r\n    }\r\n    printToColor(JSON.encode_pretty(flags), \"White\")\r\nend\r\n\r\n--- Action Card Blocker\r\nActionBlocker = {}\r\n\r\nfunction ActionBlocker.reset()\r\n    ActionBlocker.cards = {}\r\nend\r\n\r\nfunction ActionBlocker.add(color, object)\r\n    local new = {by = color, src = object}\r\n    table.insert(ActionBlocker.cards, new)\r\nend\r\n\r\nfunction ActionBlocker.isBlocked(color)\r\n    if not GameOptions.ActionBlocker then return false end\r\n    if not color then return #ActionBlocker.cards > 0 end\r\n    for _, card in pairs(ActionBlocker.cards) do\r\n        if card.by == color then\r\n            return true\r\n        end\r\n    end\r\nend\r\n\r\nfunction ActionBlocker.isPermitted(color)\r\n    if not GameOptions.ActionBlocker then return true end\r\n    if not ActionBlocker.isBlocked() then return true end\r\n\r\n    local card = ActionBlocker.get()\r\n    if card.by == color then return true end\r\n    if PlayerData[color].status == PlayerStatus.ActionRequired then return true end\r\n    return false\r\nend\r\n\r\nfunction ActionBlocker.get()\r\n    return ActionBlocker.cards[1]\r\nend\r\n\r\nfunction ActionBlocker.isAny(object)\r\n    for _, card in pairs(ActionBlocker.cards) do\r\n        if card.src == object then\r\n            return true\r\n        end\r\n    end\r\nend\r\n\r\nfunction ActionBlocker.update(object, color)\r\n    for _, card in pairs(ActionBlocker.cards) do\r\n        if card.src == object then\r\n            card.by = color\r\n        end\r\n    end\r\nend\r\n\r\nfunction ActionBlocker.discard(object)\r\n    for i, card in ipairs(ActionBlocker.cards) do\r\n        if card.src == object then\r\n            return table.remove(ActionBlocker.cards, i)\r\n        end\r\n    end\r\nend\r\n\r\nfunction ActionBlocker.discardFor(color)\r\n    for i = #ActionBlocker.cards, 1, -1 do\r\n        local card = ActionBlocker.cards[i]\r\n        if card.by == color then\r\n            table.remove(ActionBlocker.cards, i)\r\n        end\r\n    end\r\nend\r\n\r\nfunction ActionBlocker.HighlightCard(fromColor)\r\n    if not ActionBlocker.isBlocked() then return end\r\n    local actionCard = ActionBlocker.get().src\r\n    if IsObject(actionCard) then\r\n        if Player[fromColor].seated then Player[fromColor].pingTable(actionCard.getPosition()) end\r\n        actionCard.highlightOn(\"Red\", 3)\r\n    end\r\nend",
+  "LuaScript": "-- CONSTS\nlocal MSG_BUSTED = \"%s got busted!\"\nlocal MSG_2ND_CHANCE = \"Time for %s to use their second chance!\"\nlocal MSG_WAIT_ROUND = \"Please wait until a new round has started\"\nlocal BUSTED_CARD_HIGHLIGHT_DURATION = 3\n\nDECK_INFO = {\n    {Name = \"Flip 7\", ShortName = \"Flip 7\", Tooltip = \"\", Brutal = false},\n    {Name = \"Flip 7 With A Vengeance\", ShortName = \"Flip 7 Vengeance\", Tooltip = \"\", Brutal = true},\n    {Name = \"Flip 7 Fusion Deck\", ShortName = \"Flip 7 Fusion \", Tooltip = \"Base and Vengeance combined!\", Brutal = true},\n}\n\nPLAYER_COLORS = {\"White\", \"Yellow\", \"Red\", \"Purple\", \"Green\", \"Pink\", \"Blue\", \"Orange\"}\nTOKEN_COLORS = {[\"White\"] = {1, 1, 1}, [\"Yellow\"] = {1, 0.99, 0.6}, [\"Red\"] = {1, 0.78, 0.78}, [\"Purple\"] = {0.89, 0.72, 1}, [\"Green\"] = {0.71, 1, 0.71}, [\"Pink\"] = {1, 0.75, 0.93}, [\"Blue\"] = {0.71, 0.85, 1}, [\"Orange\"] = {1, 0.73, 0.59}}\n\n-- ENUMS\nPlayerStatus = {\n    Active = 0,\n    ActionRequired = 1,\n    Stayed = 2,\n    Busted = 3\n}\n\nSpecialCards = {\n    SecondChance = \"SecondChance\"\n}\n\nDeckModes = {\n    Base = 1,\n    Vengeance = 2,\n    Fusion = 3\n}\n\n-- Globals\nPlayerData = {}\nGameOptions = {}\nNextPlayerStartToken = nil\nAutostartTimer = nil\nDebugTimer = nil\nWaitForNewRound = true\nFlip7Reached = false\nBrutalScoreDecision = {active = false, by = \"\"}\nGameOptions = {}\nLastButtonHit = os.time()\n\nfunction UpdateGameOptions(options)\n    GameOptions = options\n\n    if DebugTimer then Wait.stop(DebugTimer) end\n    if GameOptions.Debug then\n        DebugTimer = Wait.time(PrintDebugLogs, 10, -1)\n    end\n\n    UI.setAttribute(\"table\", \"active\", tostring(GameOptions.Scoreboard))\n\n    if GameOptions.Autostart == CONFIG.AUTOSTART.OFF then\n        if WaitForNewRound and AutostartTimer then\n            Wait.stop(AutostartTimer)\n            HitBtn.call(\"AutostartCancel\", false)\n            WaitForNewRound = false\n        end\n    end\n\n    if not GameOptions.ActionBlocker then\n        ActionBlocker.reset()\n    end\n\n    PlayerHighlighting.highlight()\nend\n\n-- Overwrite getSeatedPlayers to return the colors in correct order\nlocal _getSeatedPlayers = getSeatedPlayers\nfunction getSeatedPlayers()\n    local sortedPlayers = {}\n    for _, color in ipairs(PLAYER_COLORS) do\n        if Player[color].seated then\n            table.insert(sortedPlayers, color)\n        end\n    end\n\n    return sortedPlayers\nend\n\nfunction IsSnapPointOccupied(snapPoint)\n    local snapPos = snapPoint.position\n\n    -- get objects near the snap point\n    local nearby = UsePhysicsCast({\n        origin       = snapPos,\n        direction    = {0, 1, 0},\n        max_distance = 0\n    })\n\n    for _, v in pairs(nearby) do\n        if v.hit_object ~= nil and (v.hit_object.type == \"Deck\" or v.hit_object.type == \"Card\") then\n            return true\n        end\n    end\n\n    return false\nend\n\nfunction onObjectDrop(color, object)\n    if ActionBlocker.isBlocked() and ActionBlocker.isAny(object) then\n        local zones = object.getZones()\n        if #zones > 0 then\n            local droppedZone = zones[1].getGMNotes()\n            local playerData = PlayerData[droppedZone]\n            if ActionBlocker.get().by ~= droppedZone then\n                if droppedZone == \"Discard\" or object:hasTag(\"modifier\") then\n                    ActionBlocker.discard(object)\n                elseif playerData and playerData.status ~= PlayerStatus.Busted then\n                    playerData.resetState = playerData.status\n                    playerData.status = PlayerStatus.ActionRequired\n                    ActionBlocker.update(object, droppedZone)\n                end\n                PlayerHighlighting.update()\n            end\n        end\n    end\n\n    if DeckMode == DeckModes.Base then return end\n\n    if object.type == \"Card\" and object.hasTag(\"action\") then\n        local tagSet = GenTagSet(object.getTags(), true)\n        local description = object.getDescription()\n\n        if tagSet[\"action\"] and (description == \"Flip3\" or description == \"Flip4\" or description == \"OneMore\") then\n            local targetColor = false\n            for _, v in pairs(object.getZones()) do if PlayerData[v.getGMNotes()] and v.getGMNotes() ~= color then targetColor = v.getGMNotes() end end\n            if targetColor then\n                local playerData = PlayerData[targetColor]\n                if  IsObject(playerData.token) and (playerData.status == PlayerStatus.Stayed or playerData.status == PlayerStatus.ActionRequired) then\n                    playerData.tokenReset = true\n                    playerData.token.setColorTint(Color(TOKEN_COLORS[targetColor]):lerp(Color.Black, 0.8))\n                end\n            end\n        end\n    end\nend\n\nfunction onObjectLeaveZone(zone, object)\n    if DeckMode == DeckModes.Base then return end\n    if not IsObject(object) then return end\n    if object.type ~= \"Card\" or not object.hasTag(\"action\") then return end\n\n    local playerColor = zone.getGMNotes()\n    if PlayerData[playerColor] and Color.fromString(playerColor) and PlayerData[playerColor].tokenReset then\n        if not PlayerHasCard(playerColor, \"action\", {\"Flip3\", \"Flip4\", \"OneMore\"}) then\n            PlayerData[playerColor].tokenReset = false\n            if IsObject(PlayerData[playerColor].token) then\n                PlayerData[playerColor].token.setColorTint(GameOptions.ColoredTokens and TOKEN_COLORS[playerColor] or {1, 1, 1})\n            end\n        end\n    end\nend\n\nfunction onObjectEnterContainer(container, object)\n    if not IsObject(object) then return end\n    if object.type ~= \"Card\" and object.type ~= \"Deck\" then return end\n    for _, card in pairs(ActionBlocker.cards) do\n        if ActionBlocker.contains(object, card.src) then\n            card.inDeck = container\n        end\n    end\nend\n\nfunction onLoad()\n    InitPlayerData()\n    InitButtonsAndObjects()\n    ActionBlocker.reset()\n\n    Score = {} -- could be moved to PlayerData?\n    IsBrutal = false -- only available in vengeance mode\n    HasBeenPewd = nil\n    StartingPlayer = -1\n\n    -- Init deck with base game\n    DeckMode = DeckModes.Base\n    Deck2 = GetDrawPile()\n    SetModeSelection()\n\n    local hotKeyFunctions = {\"Hit\", \"Stay\", \"Bust\"}\n    for _, func in pairs(hotKeyFunctions) do\n        addHotkey(func, function(color, object, pos, keyUp) if keyUp and StartingPlayer > 0 then _G[func](object, color, false) end end, true)\n    end\n\n    Wait.time(CountItems, 0.5, -1)\nend\n\nfunction InitPlayerData()\n    -- Sort snap points row-by-row (center → player, left → right)\n    local function sortSnapPointsForPlayer(snapPointTable, center, forward)\n        -- Right vector (perpendicular to forward)\n        local right = Vector(forward.z, 0, -forward.x)\n\n        for _, sp in ipairs(snapPointTable) do\n            local offset = sp.position - center\n            sp._depth = offset:dot(forward) -- depth to center\n            sp._horizontal = offset:dot(right)\n        end\n\n        -- 1) Rows: closest to center first\n        -- 2) Inside row: left to right\n        table.sort(snapPointTable, function(a, b)\n            if math.abs(a._depth - b._depth) > 0.1 then\n                return a._depth > b._depth\n            end\n            return a._horizontal < b._horizontal\n        end)\n\n        for _, sp in pairs(snapPointTable) do\n            sp._depth = nil\n            sp._horizontal = nil\n        end\n    end\n\n    local snapPoints = Global.getSnapPoints()\n    for _, playerColor in pairs(PLAYER_COLORS) do\n        local handTransform = Player[playerColor].getHandTransform()\n        local angleY = math.rad(handTransform.rotation.y)\n        local forward = Vector(math.sin(angleY), 0, math.cos(angleY))\n        local center = handTransform.position + forward * 16\n\n        PlayerData[playerColor] = {\n            status = PlayerStatus.Active,\n            scoreTile = getObjectsWithAllTags({\"score\", playerColor})[1],\n            positionData = {\n                handTransform = handTransform,\n                angleY = angleY,\n                forward = forward,\n                center = center\n            },\n            snapPoints = {\n                numbers = {},\n                special = {},\n                chance = {}\n            }\n        }\n\n        local snapPointsNumbers = PlayerData[playerColor].snapPoints.numbers\n        local snapPointsSpecial = PlayerData[playerColor].snapPoints.special\n        local snapPointsChance = PlayerData[playerColor].snapPoints.chance\n\n        for _, snapPoint in pairs(snapPoints) do\n            local tagSet = GenTagSet(snapPoint.tags)\n            if tagSet[playerColor] then\n                if tagSet[\"number\"] then table.insert(snapPointsNumbers, snapPoint) end\n                if tagSet[\"Special\"] then table.insert(snapPointsSpecial, snapPoint) end\n                if tagSet[\"Chance\"] then table.insert(snapPointsChance, snapPoint) end\n            end\n        end\n\n        sortSnapPointsForPlayer(snapPointsNumbers, center, forward)\n        sortSnapPointsForPlayer(snapPointsSpecial, center, forward)\n    end\n\n    -- save scriptingZone to PlayerData\n    for _, v in pairs(getObjects()) do\n        if v.type == \"Scripting\" and PlayerData[v.getGMNotes()] then\n            PlayerData[v.getGMNotes()].scriptZone = v\n        end\n    end\nend\n\nfunction InitButtonsAndObjects()\n    StartBtn = getObjectFromGUID(\"5324c0\")\n    HitBtn = getObjectFromGUID(\"e7358b\")\n    Scale = StartBtn.getScale()\n    Bound = StartBtn.getBoundsNormalized()\n\n    StartBtn.call(\"CreateGamemodeSelection\")\n\n    BaseBag = getObjectFromGUID(\"314599\")\n    ExpBag = getObjectFromGUID(\"ff1e2d\")\n    StayBag = getObjectFromGUID(\"5e7ab9\")\n    BustedBag = getObjectFromGUID(\"5e7ab8\")\n    NextPlayerBag = getObjectFromGUID(\"5e7ab7\")\n    BaseBag.interactable = false\n    ExpBag.interactable = false\n    StayBag.interactable = false\n    BustedBag.interactable = false\n    NextPlayerBag.interactable = false\nend\n\nfunction None() end\n\nfunction Brutal()\n    if not DECK_INFO[DeckMode].Brutal then return end\n    IsBrutal = not IsBrutal\n    StartBtn.editButton({index = 4, label = (\"Brutal Mode [%s]\"):format(IsBrutal and \"✓\" or \" \")})\n    UI.setAttribute(\"state\", \"text\", (\"%s%s\"):format(DECK_INFO[DeckMode].Name, IsBrutal and \" (Brutal)\" or \"\"))\nend\n\nfunction StartGame()\n    StartBtn.clearButtons()\n    HitBtn.call(\"CreateGameButtons\")\n    HitBtn.call(\"CreateScoreTileUI\", {PlayerData, IsBrutal, Scale, Bound})\n\n    WaitForNewRound = false\n    ShiftStartingPlayer(true)\nend\n\nfunction ResetGame(_, color, _)\n    if not Player[color].admin then\n        broadcastToColor(\"You need to be promoted to use this feature\", color)\n        return\n    end\n\n    if os.time() - LastButtonHit < 5 then return end\n    LastButtonHit = os.time()\n\n    -- reset player specific data\n    for _, v in pairs(PlayerData) do\n        v.status = PlayerStatus.Active\n        v.resetState = false\n        v.scoreTile.editInput({index = 0, value = 0})\n    end\n\n    -- put all cards back\n    local drawDeck = GetDrawPile()\n    for _, v in pairs(getObjects()) do\n        if v ~= drawDeck and (v.type == \"Deck\" or v.type == \"Card\") then\n            v.setPosition({-1.60, 2.3, 1.13})\n            v.setRotation({0, 180, 180})\n        end\n\n        -- destroy begin/stay/busted marker\n        if v.hasTag(\"token\") then v.destruct() end\n    end\n\n    drawDeck.shuffle()\n    WaitForNewRound, AutostartCanceled, Flip7Reached = false, false, false\n    ShiftStartingPlayer(true)\n    ActionBlocker.reset()\nend\n\nfunction ModeSelUp()\n    DeckMode = DeckMode + 1\n    if DeckMode > table.size(DeckModes) then DeckMode = 1 end\n    SetModeSelection()\nend\n\nfunction ModeSelDown()\n    DeckMode = DeckMode - 1\n    if DeckMode < 1 then DeckMode = 3 end\n    SetModeSelection()\nend\n\nfunction SetModeSelection()\n    if Deck2 then Deck2.destruct() end\n\n    if DeckMode == DeckModes.Base then\n        Deck2 = BaseBag.takeObject()\n    elseif DeckMode == DeckModes.Vengeance then\n        Deck2 = ExpBag.takeObject()\n    elseif DeckMode == DeckModes.Fusion then\n        Deck2 = BuildFusionDeck()\n    end\n\n    IsBrutal = false\n\n    StartBtn.editButton({index = 0, label = DECK_INFO[DeckMode].Name, tooltip = DECK_INFO[DeckMode].Tooltip})\n    StartBtn.editButton({index = 4, label = DECK_INFO[DeckMode].Brutal and \"Brutal Mode [ ]\" or \"\"})\n    UI.setAttribute(\"state\", \"text\", (\"%s%s\"):format(DECK_INFO[DeckMode].Name, IsBrutal and \" (Brutal)\" or \"\"))\n\n    Deck2.setPosition({-1.60, 2.1, 1.13})\n    Deck2.setRotation({0, 180, 180})\n    Deck2.shuffle()\nend\n\nfunction BuildFusionDeck()\n    local baseDeck = BaseBag.takeObject()\n    local expDeck  = ExpBag.takeObject()\n\n    if not baseDeck or not expDeck then return end\n    local baseData = baseDeck.getData()\n    local expData = expDeck.getData()\n\n    local fusionCardObjects = {}\n    local fusionCardIds = {}\n    local fusionCustomDeck = {}\n\n    -- Add filtered cards\n    for _, card in pairs(baseData.ContainedObjects) do if FilterFusion(DeckModes.Base, card) then table.insert(fusionCardObjects, card) end end\n    for _, card in pairs(expData.ContainedObjects) do if FilterFusion(DeckModes.Vengeance, card) then table.insert(fusionCardObjects, card) end end\n\n    -- Recreate DeckIDs\n    for _, card in ipairs(fusionCardObjects) do table.insert(fusionCardIds, card.CardID) end\n\n    -- Combine customdecks and replace back covers\n    for _, CustomDecks in pairs({baseData.CustomDeck, expData.CustomDeck}) do\n        for id, deck in pairs(CustomDecks) do\n            if id then\n                if deck.BackURL then deck.BackURL = \"https://steamusercontent-a.akamaihd.net/ugc/10220899063260540649/E869999FB450AA4C05C38DBDB4D81496C6A45C3B/\" end\n                fusionCustomDeck[id] = deck\n            end\n        end\n    end\n\n    baseDeck.destruct()\n    expDeck.destruct()\n\n    local fusionData = baseDeck.getData()\n    fusionData.ContainedObjects = fusionCardObjects\n    fusionData.DeckIDs = fusionCardIds\n    fusionData.CustomDeck = fusionCustomDeck\n\n    baseDeck.destruct()\n    expDeck.destruct()\n    return spawnObjectData({data = fusionData})\nend\n\nfunction FilterFusion(mode, card)\n    local tagSet = GenTagSet(card.Tags, true)\n    if mode == DeckModes.Base then\n        if tagSet[\"number\"] and tonumber(card.Description) == 7 then return false end\n        if tagSet[\"number\"] and tonumber(card.Description) == 0 then return false end\n        return true\n    end\n\n    if mode == DeckModes.Vengeance then\n        if tagSet[\"number\"] and tonumber(card.Description) == 7 then return true end\n        if tagSet[\"number\"] and tonumber(card.Description) == 13 then return true end\n        if tagSet[\"special\"] then return true end\n        if tagSet[\"zero\"] then return true end\n        if tagSet[\"seven\"] then return true end\n        if tagSet[\"thirteen\"] then return true end\n        return false\n    end\n\n    return false\nend\n\nfunction NewRoundCheck(object, color, alt)\n    if alt then return end\n    if WaitForNewRound then\n        if AutostartTimer then\n            Wait.stop(AutostartTimer)\n            broadcastToAll((\"Autostart canceled by %s\"):format(Player[color].steam_name or color))\n            HitBtn.call(\"AutostartCancel\", false)\n            WaitForNewRound = false\n            AutostartCanceled = true\n        end\n        return\n    end\n    if os.time() - LastButtonHit < 3 then return end\n    if AllPlayersDone() then return NewRound() end\n    LastButtonHit = os.time()\n\n    Player[color].showConfirmDialog(\"Not everyone has finished. Start the next round anyway?\", NewRound)\nend\n\nfunction NewRound()\n    local posCount = 0.1\n    Deck2 = GetDrawPile()\n\n    for _, color in pairs(PLAYER_COLORS) do\n        local playerData = PlayerData[color]\n        playerData.status = PlayerStatus.Active\n        playerData.resetState = false\n\n        -- update score\n        local currentScore = playerData.scoreTile.getInputs()[1].value\n        playerData.scoreTile.editInput({index = 0, value = currentScore + Score[color]})\n    end\n\n    for _, v in pairs(getObjects()) do\n        if v ~= Deck2 and (v.type == \"Deck\" or v.type == \"Card\") then\n            v.setPosition({2.06, 1.49+posCount, 1.07})\n            v.setRotation({0, 180, 0})\n            posCount = posCount + 0.1\n        end\n\n        -- destroy begin/stay/busted marker\n        if v.hasTag(\"token\") then v.destruct() end\n    end\n\n    -- hide brutal mode extra buttons\n    if IsBrutal then\n        HitBtn.call(\"ResetBrutalButton\", PlayerData)\n        BrutalScoreDecision.active = false\n    end\n\n    WaitForNewRound, AutostartCanceled, Flip7Reached = false, false, false\n    ShiftStartingPlayer()\n    ActionBlocker.reset()\n    HitBtn.call(\"AutostartCancel\", false)\nend\n\nfunction SetBrutalModeEndScore(object, color, alt)\n    if alt then return end\n    if not IsBrutal then return end\n    if not BrutalScoreDecision.active then return end\n    if not (BrutalScoreDecision.by == color) then return end\n    local targetPlayerColor = GetPlayerColorFromTags(GenTagSet(object.getTags(), false))\n    if not Player[targetPlayerColor].seated then return end\n\n    local currentScore = object.getInputs()[1].value\n    local modifierValue = targetPlayerColor == color and 15 or -15\n\n    object.editInput({index = 0, value = currentScore + modifierValue})\n    HitBtn.call(\"ResetBrutalButton\", PlayerData)\n\n    --broadcastToAll((\"%s has made their decision and ends the round\"):format(Player[color].steam_name or color))\n    if targetPlayerColor == color then\n        broadcastToAll((\"%s takes the 15 points for themselves\"):format(Player[color].steam_name or color))\n    else\n        broadcastToAll((\"%s removed 15 points from %s\"):format(Player[color].steam_name or color, Player[targetPlayerColor].steam_name or targetPlayerColor))\n    end\n\n    if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.FLIP7 then\n        AutostartNextRound()\n    end\n    UpdateScoreBoard()\nend\n\nfunction UnbundleObjects(objects)\n    local unbundledObjects = {}\n\n    for _, object in pairs(objects) do\n        if object.type == \"Card\" then\n            table.insert(unbundledObjects, {src = object, is_face_down = object.is_face_down, held_by_color = object.held_by_color, tagSet = GenTagSet(object.getTags(), true), description = object.getDescription()})\n        elseif object.type == \"Deck\" then\n            for _, element in pairs(object.getObjects() or {}) do\n                -- In a deck you don't actually get an object, just metadata\n                table.insert(unbundledObjects, {src = object, is_face_down = object.is_face_down, held_by_color = object.held_by_color, tagSet = GenTagSet(element.tags, true), description = element.description})\n            end\n        end\n    end\n\n    return unbundledObjects\nend\n\nfunction GetAllPlayerObjects(color, unbundled)\n    local playerObjects = {}\n    local scriptZone = PlayerData[color].scriptZone\n\n    for _, object in pairs(scriptZone.getObjects() or {}) do\n        table.insert(playerObjects, object)\n    end\n\n    for _, object in pairs(Player[color].getHandObjects() or {}) do\n        table.insert(playerObjects, object)\n    end\n\n    return unbundled and UnbundleObjects(playerObjects) or playerObjects\nend\n\n-- True as soon as CountItems can see the card\nfunction HasCardArrived(color, card)\n    if not IsObject(card) then return true end\n    if card.is_face_down then return false end\n\n    for _, object in pairs(GetAllPlayerObjects(color)) do\n        if object == card then return true end\n    end\n    return false\nend\n\nfunction CountItems()\n    if WaitForNewRound then return end\n\n    local anyDuplicate = false\n    local bustPlayer = nil\n    for _, color in pairs(PLAYER_COLORS) do\n        local score, numberSum, plusSum, numbercardCount, mult = 0, 0, 0, 0, 1\n        local allObjects = GetAllPlayerObjects(color, true)\n        local hasDuplicateNumber = false\n        local seenNumbers = {}\n        local hasSecondChance = nil\n        local hasLuckyThirteen = false\n        local hasTheZero = false\n\n        -- handle some special card flags before we iterate through all cards\n        -- this is necessary to handle edge cases, e.g. player lost a special card during the round\n        for _, object in pairs(allObjects) do\n            if not object.is_face_down then\n                if object.tagSet[\"chance\"] then hasSecondChance = object.src end\n                if object.tagSet[\"thirteen\"] then hasLuckyThirteen = true end\n                if object.tagSet[\"zero\"] then hasTheZero = true end\n            end\n        end\n\n        for _, object in pairs(allObjects) do\n            if object.is_face_down then goto continue end\n\n            if object.tagSet[\"number\"] then\n                local number = tonumber(object.description)\n\n                if number then\n                    local seenNumberCount = 0\n                    local seenNumberTableData = seenNumbers[number]\n                    if seenNumberTableData then\n                        seenNumberCount = seenNumberTableData.count\n                    end\n\n                    if seenNumberCount == 0 or (number == 13 and seenNumberCount == 1 and hasLuckyThirteen) then\n                        numberSum = numberSum + number\n\n                        if not seenNumbers[number] then\n                            seenNumbers[number] = {}\n                        end\n\n                        seenNumbers[number].count = seenNumberCount + 1\n                        -- save the seen object, except for the lucky 13\n                        if not object.tagSet[\"thirteen\"] then\n                            seenNumbers[number].obj = object.src\n                        end\n                    else\n                        hasDuplicateNumber, anyDuplicate = true, true\n                        if not HasBeenPewd then\n                            local player = Player[color]\n                            local broadcastMessage = (hasSecondChance and MSG_2ND_CHANCE or MSG_BUSTED):format(player.steam_name or color)\n                            broadcastToAll(broadcastMessage, color)\n                            PlayerData[color].status = PlayerStatus.ActionRequired\n                            HasBeenPewd = { object.src.guid, seenNumberTableData.obj.guid }\n\n                            -- visual notifications\n                            object.src.highlightOn(\"Red\", BUSTED_CARD_HIGHLIGHT_DURATION)\n                            seenNumberTableData.obj.highlightOn(\"Red\", BUSTED_CARD_HIGHLIGHT_DURATION)\n                            if hasSecondChance then\n                                local pingPosition = hasSecondChance.getPosition()\n                                if GameOptions.MoveSecondChance then\n                                    local _, topCard = GetSecondChances(color)\n                                    if topCard then\n                                        pingPosition =  object.src.positionToWorld(Vector(0, 0.5, 2))\n                                        topCard.setPositionSmooth(pingPosition, false, false)\n                                    end\n                                end\n\n                               if player.seated then player.pingTable(pingPosition) end\n                               hasSecondChance.highlightOn(\"White\", BUSTED_CARD_HIGHLIGHT_DURATION)\n                            end\n                        end\n                    end\n                end\n\n                -- only update numbercardCount when card has been dropped to not trigger any win conditions\n                if object.held_by_color then goto continue end\n\n                numbercardCount = numbercardCount + 1\n\n            elseif object.tagSet[\"plus\"]  then\n                plusSum = plusSum + (tonumber(object.description) or 0)\n\n            elseif object.tagSet[\"mult\"] then\n                mult = mult * (tonumber(object.description) or 1)\n            end\n            ::continue::\n        end\n\n        if hasDuplicateNumber then bustPlayer = bustPlayer or color end\n        if not hasDuplicateNumber and not ActionBlocker.isBlocked(color) and PlayerData[color].status == PlayerStatus.ActionRequired then\n            PlayerData[color].status = PlayerData[color].resetState or PlayerStatus.Active\n        end\n\n        score = math.floor(numberSum * mult + plusSum)\n\n        if numbercardCount == 7 and not HasBeenPewd then\n            if IsBrutal then\n                if not BrutalScoreDecision.active then\n                    BrutalScoreDecision.active = true\n                    BrutalScoreDecision.by = color\n                    for _, brutalPlayerColor in pairs(getSeatedPlayers()) do\n                        local buttonLabel = brutalPlayerColor == color and \"+15\" or \"-15\"\n                        local buttonColor = brutalPlayerColor == color and {0.6, 0.8, 0.6} or {0.8, 0.6, 0.6}\n\n                        PlayerData[brutalPlayerColor].scoreTile.editButton({index = 2,\n                            label = buttonLabel,\n                            color = buttonColor,\n                            width = 1500,\n                            height = 1040\n                        })\n                    end\n                end\n            else\n                if not Flip7Reached then\n                    Flip7Reached = color\n                    broadcastToAll((\"%s has 7 cards and ends the round\"):format(Player[color].steam_name or color))\n                end\n                score = score + 15\n                if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.FLIP7 then\n                    AutostartNextRound()\n                end\n            end\n        else\n            if Flip7Reached == color then Flip7Reached = false end\n        end\n\n        if hasTheZero and numbercardCount < 7 then score = 0 end\n        if hasDuplicateNumber and not hasSecondChance then score = 0 end\n        Score[color] = IsBrutal and score or math.max(0, score)\n\n        PlayerData[color].cardCount = numbercardCount\n        PlayerData[color].scoreTile.editButton({index = 0, label = Score[color]})\n    end\n\n    if not anyDuplicate then HasBeenPewd = nil end\n    PlayerHighlighting.setBustPlayer(bustPlayer)\n\n    UpdateScoreBoard()\n\n    if GameOptions.Autostart == CONFIG.AUTOSTART.ALWAYS or GameOptions.Autostart == CONFIG.AUTOSTART.ROUND then\n        if #getSeatedPlayers() > 0 and AllPlayersDone() then AutostartNextRound() end\n    end\nend\n\nfunction RemoveToken(color, position, object)\n    if object and object.type == \"Tile\" and object.hasTag(\"token\") then\n        if object.getGMNotes() == color then\n            object.destroy()\n            PlayerData[color].status = PlayerStatus.Active\n            PlayerData[color].resetState = false\n        end\n    end\nend\n\nfunction Bust(object, color, alt)\n    if alt then return end\n    if WaitForNewRound then return end\n    if os.time() - LastButtonHit < 0.5 then return end\n    if Flip7Reached then return broadcastToColor(MSG_WAIT_ROUND, color) end\n    if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end\n    if IsPlayerDoneWithRound(color) then return broadcastToColor(MSG_WAIT_ROUND, color) end\n    LastButtonHit = os.time()\n\n    ActionBlocker.discardFor(color)\n\n    for _, v in pairs(PlayerData[color].scriptZone.getObjects()) do\n        if (v.type == \"Deck\" or v.type == \"Card\") and not v.is_face_down then\n            v.flip()\n        end\n    end\n\n    local playerData = PlayerData[color]\n    playerData.status = PlayerStatus.Busted\n\n    CreateTokenForPlayer(color, BustedBag)\n    ResetPlayerCards(color, function(obj) return obj.tagSet[\"action\"] end, true)\n    PlayerHighlighting.update(color)\nend\n\nfunction Stay(object, color, alt)\n    if alt then return end\n    if WaitForNewRound then return end\n    if HasBeenPewd then return end\n    if os.time() - LastButtonHit < 0.5 then return end\n    if Flip7Reached then return broadcastToColor(MSG_WAIT_ROUND, color) end\n    if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end\n    if IsPlayerDoneWithRound(color) then return broadcastToColor(MSG_WAIT_ROUND, color) end\n    if PlayerHasCard(color, \"zero\") and not PlayerHasCard(color, \"action\", {\"Freeze\", \"OneMore\"}) then return broadcastToColor(\"You've gotten THE ZERO!\", color) end\n    LastButtonHit = os.time()\n\n    ActionBlocker.discardFor(color)\n\n    local playerData = PlayerData[color]\n    playerData.status = PlayerStatus.Stayed\n\n    CreateTokenForPlayer(color, StayBag)\n    ResetPlayerCards(color, function(obj) return obj.tagSet[\"action\"] end, true)\n    PlayerHighlighting.update(color)\nend\n\nfunction Hit(object, color, alt)\n    if alt then return end\n    if WaitForNewRound then return end\n    if HasBeenPewd then\n        for _, guid in pairs(HasBeenPewd) do\n            local targetObj = getObjectFromGUID(guid)\n            PingAndHighlightObject(color, targetObj)\n        end\n        return\n    end\n    if os.time() - LastButtonHit < 0.5 then return end\n    if Flip7Reached then return broadcastToColor(MSG_WAIT_ROUND, color) end\n    if not ActionBlocker.isPermitted(color) then return ActionBlocker.HighlightCard(color) end\n    if IsPlayerDoneWithRound(color) then return broadcastToColor(MSG_WAIT_ROUND, color) end\n    LastButtonHit = os.time()\n\n    if IsObject(NextPlayerStartToken) then NextPlayerStartToken.destruct() end\n\n    local playerData = PlayerData[color]\n    local drawcard = GetDrawPile(true)\n    if drawcard == nil then return end\n\n    if drawcard.hasTag(\"seven\") then\n        ResetPlayerCards(color, function(obj) return not obj.tagSet[\"action\"] end)\n    end\n\n    if drawcard.hasTag(\"action\") or (drawcard.hasTag(\"modifier\") and (tonumber(drawcard.getDescription()) or 1) < 1) then\n        ActionBlocker.add(color, drawcard)\n        playerData.status = PlayerStatus.ActionRequired\n    end\n\n    local targetSnapPoints\n    if drawcard.hasTag(\"number\") then\n        targetSnapPoints = playerData.snapPoints.numbers\n    elseif drawcard.hasTag(\"special\") then\n        targetSnapPoints = playerData.snapPoints.special\n    end\n\n    -- SecondChance\n    if drawcard.hasTag(\"chance\") then\n        local point = playerData.snapPoints.chance[1]\n        local _, top = GetSecondChances(color)\n        local targetPosition = point.position\n        if top then targetPosition = top.positionToWorld(Vector(-1, 0.5, 0)) end\n\n        drawcard.setPositionSmooth(targetPosition, false, false)\n        drawcard.setRotationSmooth(Vector(0, playerData.positionData.handTransform.rotation.y + 180, 0), false, false)\n        targetSnapPoints = nil -- we don't need further positioning\n    end\n\n    if targetSnapPoints then\n        local foundSpaceForCard = false\n        for _, point in ipairs(targetSnapPoints) do\n            if not IsSnapPointOccupied(point) then\n                drawcard.setPositionSmooth(point.position, false, false)\n                drawcard.setRotationSmooth(Vector(0, playerData.positionData.handTransform.rotation.y + 180, 0), false, false)\n                foundSpaceForCard = true\n                break\n            end\n        end\n\n        -- if no more space, just deal to the players hand\n        if not foundSpaceForCard then\n            drawcard.deal(1, color)\n        end\n    end\n\n    -- reshuffle draw deck if empty\n    local drawPileHasCards = false\n    local objectsNearDrawPile = UsePhysicsCast({\n        origin       = {-1.60, 1.83, 1.13},\n        max_distance = 3,\n    })\n\n    for _, v in pairs(objectsNearDrawPile) do\n        if v.hit_object.type == \"Deck\" then\n            drawPileHasCards = true\n        end\n    end\n    if not drawPileHasCards then\n        local objectsNearDiscardPile = UsePhysicsCast({\n            origin       = {2.06, 1.49, 1.07},\n            max_distance = 3\n        })\n\n        for _, v in pairs(objectsNearDiscardPile) do\n            if v.hit_object.type == \"Deck\" then\n                v.hit_object.setPositionSmooth({-1.60, 2.3, 1.13}, false, true)\n                v.hit_object.setRotation({0, 180, 180})\n                v.hit_object.shuffle()\n            end\n        end\n    end\n\n    -- Turn will move on after card landed, CountItems must see a duplicate first\n    local turnOwner = ActionBlocker.owner or color\n    local function endTurn()\n        CountItems()\n        PlayerHighlighting.update(turnOwner)\n    end\n    Wait.condition(endTurn, function() return HasCardArrived(color, drawcard) end, 2, endTurn)\nend\n\nfunction GetSecondChances(color)\n    local point = PlayerData[color].snapPoints.chance[1]\n    local cards = UsePhysicsCast({origin = point.position, size = {4, 2, 1}})\n    local topCard = nil\n\n    local secondChances = {}\n    for i, card in ipairs(cards) do\n        if card.hit_object.hasTag(\"chance\") then\n            table.insert(secondChances, card.hit_object)\n\n            -- It seems the topmost card is always the first index..\n            if i == 1 then\n                topCard = (card.hit_object.type == \"Deck\" and card.hit_object.takeObject() or card.hit_object) or card.hit_object\n            end\n        end\n    end\n\n    return secondChances, topCard\nend\n\nfunction PingAndHighlightObject(fromColor, targetObj)\n    if not IsObject(targetObj) then return end\n\n    if Player[fromColor].seated then Player[fromColor].pingTable(targetObj.getPosition()) end\n    targetObj.highlightOn(\"Red\", 3)\nend\n\n-- Rotate Offset\nfunction RotateOffset(x, z, Yangle)\n    local rx = math.cos(-Yangle) * x - math.sin(-Yangle) * z\n    local rz = math.sin(-Yangle) * x + math.cos(-Yangle) * z\n    return Vector(rx, 0, rz)\nend\n\nfunction IsPlayerDoneWithRound(color)\n    local playerStatus = PlayerData[color].status\n    if DeckMode == DeckModes.Base then\n        return playerStatus == PlayerStatus.Busted or playerStatus == PlayerStatus.Stayed\n    end\n\n    if playerStatus == PlayerStatus.Busted then return true end\n\n    -- In Vengeance and Fusion you may need to hit even if stayed\n    if PlayerHasCard(color, \"action\", {\"Flip3\", \"Flip4\", \"OneMore\"}) then return false end\n\n    return playerStatus == PlayerStatus.Busted or playerStatus == PlayerStatus.Stayed\nend\n\nfunction PlayerHasCard(color, tag, descriptions)\n    local allObjects = GetAllPlayerObjects(color, true)\n    for _, object in pairs(allObjects) do\n        if object.tagSet[tag] and not object.src.held_by_color then\n            if descriptions then\n                for _, description in pairs(descriptions) do\n                    if object.description == description then\n                        return true\n                    end\n                end\n            else\n                return true\n            end\n        end\n    end\n\n    return false\nend\n\nfunction ResetPlayerCards(color, filterFunc, smooth)\n    local allObjects = GetAllPlayerObjects(color, true)\n    for _, object in pairs(allObjects) do\n        if not filterFunc or (filterFunc and filterFunc(object)) then\n            local posFunc = smooth and \"setPositionSmooth\" or \"setPosition\"\n            object.src[posFunc]({2.06, 2.3, 1.07}, false, true)\n            object.src.setRotation({0, 180, 0})\n            ActionBlocker.discard(object.src)\n        end\n    end\nend\n\nfunction AllPlayersDone()\n    if Flip7Reached then return true end\n    for color in pairs(PlayerData) do\n        if Player[color].seated and not IsPlayerDoneWithRound(color) then return false end\n    end\n    return true\nend\n\nfunction GetDrawPile(takeCard)\n    local deckscan = UsePhysicsCast({origin = {-2, 2, 1}})\n\n    for _, v in pairs(deckscan) do\n        if v.hit_object.type == \"Deck\" or v.hit_object.type == \"Card\" then\n            return takeCard and (v.hit_object.type == \"Deck\" and v.hit_object.takeObject() or v.hit_object) or v.hit_object\n        end\n    end\nend\n\nfunction GetTotalScore(color)\n    local inputs = PlayerData[color].scoreTile.getInputs()\n    if inputs[1] then\n        return tonumber(inputs[1].value) or 0\n    end\n    return 0\nend\n\nfunction ShiftStartingPlayer(init)\n    local seatedPlayers = getSeatedPlayers()\n    if #seatedPlayers > 0 then\n        if init or (GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.RANDOM) then\n            StartingPlayer = math.random(1, #seatedPlayers)\n        else\n            if GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.CW then\n                StartingPlayer = StartingPlayer + 1\n            elseif GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.CCW then\n                StartingPlayer = StartingPlayer - 1\n            elseif GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.HIGHEST then\n                StartingPlayer = HighestPlayer and HighestPlayer or math.random(1, #seatedPlayers)\n            elseif GameOptions.NextRoundPlayer == CONFIG.NEXT_PLAYER.LOWEST then\n                StartingPlayer = LowestPlayer and LowestPlayer or math.random(1, #seatedPlayers)\n            end\n        end\n\n        if StartingPlayer > #seatedPlayers then StartingPlayer = 1 end\n        if StartingPlayer < 1 then StartingPlayer = #seatedPlayers end\n\n        local player = Player[seatedPlayers[StartingPlayer]]\n        CreateTokenForPlayer(player.color, NextPlayerBag)\n        PlayerHighlighting.CurrentPlayer = player.color\n        PlayerHighlighting.BustPlayer = nil\n        PlayerHighlighting.highlight(player.color)\n        broadcastToAll((\"%s begins..\"):format(player.steam_name or player.color), player.color)\n    end\nend\n\nfunction UpdateScoreBoard()\n    local activePlayers = {}\n    for i, color in ipairs(getSeatedPlayers()) do\n        if Player[color].seated then\n            local roundScore = Score[color] or 0\n            local gameScore = GetTotalScore(color)\n            local potentialScore = gameScore + roundScore\n\n            local textColor = \"#FFFFFF\"\n            if PlayerData[color].status == PlayerStatus.ActionRequired then\n                textColor = \"#FF8888\"\n            elseif potentialScore >= 200 then\n                textColor = \"#88CC88\"\n            elseif IsPlayerDoneWithRound(color) then\n                textColor = \"#AAAAAA\"\n            end\n\n            table.insert(activePlayers, {\n                index = i,\n                name = {text = \" \" .. Player[color].steam_name, color = textColor},\n                round = {text = roundScore, color = textColor},\n                game = {text = gameScore, color = textColor},\n                total = {text = potentialScore, color = textColor}\n            })\n        end\n    end\n\n    table.sort(activePlayers, function(a, b) return a.total.text > b.total.text end)\n    if #activePlayers > 0 then\n        HighestPlayer = activePlayers[1].index\n        LowestPlayer = activePlayers[#activePlayers].index\n    end\n\n    -- reset table height only if player count changes\n    local newTableHeight = 40 + (#activePlayers * 24)\n    if (tonumber(UI.getAttribute(\"table\", \"height\")) ~= newTableHeight) then\n        UI.setAttribute(\"table\", \"height\", newTableHeight)\n    end\n\n    for i, player in ipairs(activePlayers) do\n        UI.setAttribute((\"player%d\"):format(i), \"active\", \"true\")\n        UI.setAttributes((\"player%d-name\"):format(i), player.name)\n        UI.setAttributes((\"player%d-round\"):format(i), player.round)\n        UI.setAttributes((\"player%d-game\"):format(i), player.game)\n        UI.setAttributes((\"player%d-total\"):format(i), player.total)\n    end\n\n    -- hide all rows without an active player\n    for i = #activePlayers + 1, #PLAYER_COLORS do\n        UI.setAttribute((\"player%d\"):format(i), \"active\", \"false\")\n    end\nend\n\n------ TTS specific utils\nfunction IsObject(object)\n    return (object and not object.isDestroyed())\nend\n\nfunction UsePhysicsCast(customCastParams)\n    return Physics.cast({\n        origin       = customCastParams.origin       or {0, 0, 0},\n        direction    = customCastParams.direction    or {0, -1, 0},\n        type         = customCastParams.type         or 3,\n        size         = customCastParams.size         or {1, 1, 1},\n        orientation  = customCastParams.orientation  or {0, 0, 0},\n        max_distance = customCastParams.max_distance or 1,\n        debug        = customCastParams.debug        or false,\n    })\nend\n\nfunction AutostartNextRound()\n    if AutostartCanceled then return end\n    if WaitForNewRound then return end\n    if GameOptions.Autostart == CONFIG.AUTOSTART.OFF then return end\n    HitBtn.call(\"AutostartCancel\", true)\n    WaitForNewRound = true\n\n    local countdown = GameOptions.AutostartSeconds or 5\n    broadcastToAll(\"Next round will start in\")\n    broadcastToAll((\"%d..\"):format(countdown))\n    AutostartTimer = Wait.time(\n        function()\n            countdown = countdown - 1\n            if countdown == 0 then return NewRound() end\n            broadcastToAll((\"%d..\"):format(countdown))\n        end, 1, countdown\n    )\nend\n\nfunction CreateTokenForPlayer(color, bag)\n    local playerData = PlayerData[color]\n    local player3DData = playerData.positionData\n    local token = bag.takeObject()\n    if not token then return end\n\n    if playerData.token and IsObject(playerData.token) then playerData.token.destruct() end\n\n    token.setPosition(player3DData.center + RotateOffset(0, 6, player3DData.angleY))\n    token.setRotation(Vector(0, player3DData.handTransform.rotation.y + 180, 0))\n\n    local bagDescription = bag.getDescription()\n    if bagDescription == \"begins\" then\n        NextPlayerStartToken = token\n    else\n        token.setGMNotes(color)\n        token.addContextMenuItem((\"Unset %s Status\"):format(bagDescription), RemoveToken)\n        playerData.token = token\n    end\n\n    if GameOptions.ColoredTokens then\n        --local newColor = Color.fromString(color):lerp(Color.White, 0.3)\n        token.setColorTint(TOKEN_COLORS[color])\n    end\n\n    Wait.time(function() token.lock() end, 1, 1)\nend\n\nfunction GenTagSet(tags, lowercase)\n    local tagSet = {}\n    for _, tag in pairs(tags or {}) do tagSet[lowercase and tag:lower() or tag] = true end\n    return tagSet\nend\n\nfunction HasTag(tags, tag)\n    tag = tag and tag:lower() or \"\"\n    for _, t in pairs(tags or {}) do\n        if t:lower() == tag then return true end\n    end\n    return false\nend\n\nfunction GetPlayerColorFromTags(tags)\n    for _, color in pairs(PLAYER_COLORS) do\n        if tags[color] ~= nil then return color end\n    end\nend\n\n------ Utils\nfunction table.size(T)\n    local count = 0\n    for _ in pairs(T) do count = count + 1 end\n    return count\nend\n\nfunction PrintDebugLogs()\n    local flags = {\n        [\"HasBeenPewd\"]=HasBeenPewd,\n        --[\"NextPlayerStartToken\"]=IsObject(NextPlayerStartToken),\n        [\"WaitForNewRound\"]=WaitForNewRound,\n        [\"BrutalScoreDecision\"]=BrutalScoreDecision,\n        --[\"ActionBlocker\"]=ActionBlocker,\n        [\"GameOptions\"]=GameOptions,\n    }\n    printToColor(JSON.encode_pretty(flags), \"White\")\nend\n\n--- Action Card Blocker\nActionBlocker = {\n    cards = {},\n    owner = nil -- player who drew the first open card\n}\n\nfunction ActionBlocker.reset()\n    ActionBlocker.cards = {}\n    ActionBlocker.owner = nil\nend\n\nfunction ActionBlocker.add(color, object)\n    if #ActionBlocker.cards == 0 then ActionBlocker.owner = color end\n    local new = {by = color, src = object.guid}\n    table.insert(ActionBlocker.cards, new)\nend\n\nfunction ActionBlocker.isBlocked(color)\n    if not GameOptions.ActionBlocker then return false end\n    if not color then return #ActionBlocker.cards > 0 end\n    for _, card in pairs(ActionBlocker.cards) do\n        if card.by == color then\n            return true\n        end\n    end\nend\n\nfunction ActionBlocker.isPermitted(color)\n    if not GameOptions.ActionBlocker then return true end\n    if not ActionBlocker.isBlocked() then return true end\n\n    local card = ActionBlocker.get()\n    if card.by == color then return true end\n    if PlayerData[color].status == PlayerStatus.ActionRequired then return true end\n    return false\nend\n\nfunction ActionBlocker.get()\n    return ActionBlocker.cards[1]\nend\n\nfunction ActionBlocker.contains(object, guid)\n    if object.type == \"Card\" then\n        return object.guid == guid\n    elseif object.type == \"Deck\" then\n        for _, element in pairs(object.getObjects() or {}) do\n            if element.guid == guid then\n                return true\n            end\n        end\n    end\nend\n\nfunction ActionBlocker.isAny(object)\n    for _, card in pairs(ActionBlocker.cards) do\n        if ActionBlocker.contains(object, card.src) then\n            return true\n        end\n    end\nend\n\nfunction ActionBlocker.update(object, color)\n    for _, card in pairs(ActionBlocker.cards) do\n        if ActionBlocker.contains(object, card.src) then\n            card.by = color\n        end\n    end\nend\n\nfunction ActionBlocker.discard(object)\n    for i, card in ipairs(ActionBlocker.cards) do\n        if ActionBlocker.contains(object, card.src) then\n            return table.remove(ActionBlocker.cards, i)\n        end\n    end\nend\n\nfunction ActionBlocker.discardFor(color)\n    for i = #ActionBlocker.cards, 1, -1 do\n        local card = ActionBlocker.cards[i]\n        if card.by == color then\n            table.remove(ActionBlocker.cards, i)\n        end\n    end\nend\n\nfunction ActionBlocker.HighlightCard(fromColor)\n    if not ActionBlocker.isBlocked() then return end\n    local actionCard = getObjectFromGUID(ActionBlocker.get().src) or ActionBlocker.get().inDeck\n    PingAndHighlightObject(fromColor, actionCard)\nend\n\n-- PlayerHighlighting\nPlayerHighlighting = {\n    -- Player state\n    CurrentPlayer = nil,\n    BustPlayer = nil, -- has an unresolved duplicate\n\n    -- Highlighting\n    MARKER = 0.5137, -- line thickness, should be an uncommon value to differentiate from real drawings\n    Y = 1.55,\n    LINE_SETS = {\n        [\"White\"] = {color = {1, 1, 1}, lines = {\n            {{-4.51, -10.89}, {-12.33, -29.77}},\n            {{4.51, -10.89}, {12.33, -29.77}}\n        }},\n        [\"Yellow\"] = {color = {1, 0.99, 0.6}, lines = {\n            {{-10.89, -4.51}, {-29.77, -12.33}},\n            {{-4.51, -10.89}, {-12.33, -29.77}}\n        }},\n        [\"Red\"] = {color = {1, 0.78, 0.78}, lines = {\n            {{-10.89, 4.51}, {-29.77, 12.33}},\n            {{-10.89, -4.51}, {-29.77, -12.33}}\n        }},\n        [\"Purple\"] = {color = {0.89, 0.72, 1}, lines = {\n            {{-4.51, 10.89}, {-12.33, 29.77}},\n            {{-10.89, 4.51}, {-29.77, 12.33}}\n        }},\n        [\"Green\"] = {color = {0.71, 1, 0.71}, lines = {\n            {{4.51, 10.89}, {12.33, 29.77}},\n            {{-4.51, 10.89}, {-12.33, 29.77}}\n        }},\n        [\"Pink\"] = {color = {1, 0.75, 0.93}, lines = {\n            {{10.89, 4.51}, {29.77, 12.33}},\n            {{4.51, 10.89}, {12.33, 29.77}}\n        }},\n        [\"Blue\"] = {color = {0.71, 0.85, 1}, lines = {\n            {{10.89, -4.51}, {29.77, -12.33}},\n            {{10.89, 4.51}, {29.77, 12.33}}\n        }},\n        [\"Orange\"] = {color = {1, 0.73, 0.59}, lines = {\n            {{4.51, -10.89}, {12.33, -29.77}},\n            {{10.89, -4.51}, {29.77, -12.33}}\n        }}\n    }\n}\n\n-- Call after a player acted or an action card moved\nfunction PlayerHighlighting.update(color)\n    if Flip7Reached then return end\n    if PlayerHighlighting.BustPlayer then return end\n\n    local turnOwner = ActionBlocker.owner or color or PlayerHighlighting.CurrentPlayer\n    if ActionBlocker.isBlocked() then\n        PlayerHighlighting.CurrentPlayer = turnOwner\n    else\n        -- next turn follows the player who drew the action card, not its target\n        PlayerHighlighting.CurrentPlayer = PlayerHighlighting.getNextSeatedPlayer(turnOwner)\n        ActionBlocker.owner = nil\n    end\n\n    PlayerHighlighting.highlight()\nend\n\n-- CountItems passes the player with an open duplicate, nil if there is none\nfunction PlayerHighlighting.setBustPlayer(color)\n    local previous = PlayerHighlighting.BustPlayer\n    if color == previous then return end\n\n    PlayerHighlighting.BustPlayer = color\n    if color then\n        PlayerHighlighting.highlight()\n    else\n        PlayerHighlighting.update(previous)\n    end\nend\n\n-- IsPlayerDoneWithRound is too early here, resolved action cards still slide to the discard pile\nfunction PlayerHighlighting.canTakeTurn(color)\n    if not Player[color].seated then return false end\n\n    local playerData = PlayerData[color]\n    local status = playerData.status\n    -- CountItems restores the old status with a delay\n    if status == PlayerStatus.ActionRequired then status = playerData.resetState or PlayerStatus.Active end\n\n    return status ~= PlayerStatus.Stayed and status ~= PlayerStatus.Busted\nend\n\nfunction PlayerHighlighting.getNextSeatedPlayer(color)\n    local count = #PLAYER_COLORS\n    local start = 0\n    for i, c in ipairs(PLAYER_COLORS) do\n        if c == color then start = i end\n    end\n\n    for offset = 1, count do\n        local nextColor = PLAYER_COLORS[(start + offset - 1) % count + 1]\n        if PlayerHighlighting.canTakeTurn(nextColor) then\n            return nextColor\n        end\n    end\nend\n\n-- Without color, marks who has to act: busted player, action card holder, current player\nfunction PlayerHighlighting.highlight(color)\n    color = color\n        or PlayerHighlighting.BustPlayer\n        or (ActionBlocker.isBlocked() and ActionBlocker.get().by)\n        or PlayerHighlighting.CurrentPlayer\n    local result = {}\n\n    -- keep everything that isn't from the script\n    for _, line in pairs(Global.getVectorLines() or {}) do\n        if math.abs((line.thickness or 0) - PlayerHighlighting.MARKER) > 0.0005 then\n            table.insert(result, line)\n        end\n    end\n\n    local set = GameOptions.PlayerHighlighting and color and PlayerHighlighting.LINE_SETS[color]\n    if set then\n        for _, line in pairs(set.lines) do\n            local points = {}\n            for _, point in pairs(line) do\n                table.insert(points, {point[1], PlayerHighlighting.Y, point[2]})\n            end\n\n            table.insert(result, {\n                points = points,\n                color = set.color,\n                thickness = PlayerHighlighting.MARKER\n            })\n        end\n    end\n\n    Global.setVectorLines(result)\nend",
   "LuaScriptState": "",
-  "XmlUI": "<TableLayout columnWidths=\"120 60 60 60\"\r\n             id=\"table\"\r\n             width=\"300\"\r\n             height=\"40\"\r\n             anchorMin=\"1 0.5\"\r\n             anchorMax=\"1 0.5\"\r\n             rectAlignment=\"MiddleRight\"\r\n             offsetXY=\"-10 0\"\r\n             allowDragging=\"true\"\r\n             returnToOriginalPositionWhenReleased=\"false\"\r\n             color=\"#000000AA\"\r\n             cellPadding =\"0\">\r\n    <Defaults>\r\n        <Cell dontUseTableCellBackground=\"true\" />\r\n        <Panel color=\"#000000AA\" />\r\n        <Text class=\"headerText\" fontSize=\"16\" fontStyle=\"Bold\" color=\"#FFFFFF\" />\r\n        <Text fontSize=\"14\" alignment=\"MiddleCenter\" />\r\n    </Defaults>\r\n\r\n    <Row>\r\n        <Panel color=\"#000000AA\"><Text id=\"state\" fontSize=\"16\" fontStyle=\"Italic\" color=\"#808080\" text=\"Flip 7\"/></Panel>\r\n    </Row>\r\n\r\n    <Row>\r\n        <Cell><Panel><Text class=\"headerText\" text=\" Player\" alignment=\"MiddleLeft\"/></Panel></Cell>\r\n        <Cell><Panel><Text class=\"headerText\" text=\"Round\" /></Panel></Cell>\r\n        <Cell><Panel><Text class=\"headerText\" text=\"Game\" /></Panel></Cell>\r\n        <Cell><Panel><Text class=\"headerText\" text=\"Total\" /></Panel></Cell>\r\n    </Row>\r\n\r\n    <Row id=\"player1\" active=\"false\">\r\n        <Cell><Text id=\"player1-name\" text=\" Player1\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player1-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player1-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player1-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player2\" active=\"false\">\r\n        <Cell><Text id=\"player2-name\" text=\" Player2\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player2-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player2-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player2-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player3\" active=\"false\">\r\n        <Cell><Text id=\"player3-name\" text=\" Player3\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player3-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player3-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player3-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player4\" active=\"false\">\r\n        <Cell><Text id=\"player4-name\" text=\" Player4\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player4-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player4-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player4-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player5\" active=\"false\">\r\n        <Cell><Text id=\"player5-name\" text=\" Player5\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player5-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player5-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player5-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player6\" active=\"false\">\r\n        <Cell><Text id=\"player6-name\" text=\" Player6\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player6-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player6-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player6-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player7\" active=\"false\">\r\n        <Cell><Text id=\"player7-name\" text=\" Player7\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player7-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player7-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player7-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n    <Row id=\"player8\" active=\"false\">\r\n        <Cell><Text id=\"player8-name\" text=\" Player8\" alignment=\"MiddleLeft\"/></Cell>\r\n        <Cell><Text id=\"player8-round\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player8-game\" text=\"0\" /></Cell>\r\n        <Cell><Text id=\"player8-total\" text=\"(0)\" /></Cell>\r\n    </Row>\r\n</TableLayout>",
+  "XmlUI": "<TableLayout columnWidths=\"120 60 60 60\"\n             id=\"table\"\n             width=\"300\"\n             height=\"40\"\n             anchorMin=\"1 0.5\"\n             anchorMax=\"1 0.5\"\n             rectAlignment=\"MiddleRight\"\n             offsetXY=\"-10 0\"\n             allowDragging=\"true\"\n             returnToOriginalPositionWhenReleased=\"false\"\n             color=\"#000000AA\"\n             cellPadding =\"0\">\n    <Defaults>\n        <Cell dontUseTableCellBackground=\"true\" />\n        <Panel color=\"#000000AA\" />\n        <Text class=\"headerText\" fontSize=\"16\" fontStyle=\"Bold\" color=\"#FFFFFF\" />\n        <Text fontSize=\"14\" alignment=\"MiddleCenter\" />\n    </Defaults>\n\n    <Row>\n        <Panel color=\"#000000AA\"><Text id=\"state\" fontSize=\"16\" fontStyle=\"Italic\" color=\"#808080\" text=\"Flip 7\"/></Panel>\n    </Row>\n\n    <Row>\n        <Cell><Panel><Text class=\"headerText\" text=\" Player\" alignment=\"MiddleLeft\"/></Panel></Cell>\n        <Cell><Panel><Text class=\"headerText\" text=\"Round\" /></Panel></Cell>\n        <Cell><Panel><Text class=\"headerText\" text=\"Game\" /></Panel></Cell>\n        <Cell><Panel><Text class=\"headerText\" text=\"Total\" /></Panel></Cell>\n    </Row>\n\n    <Row id=\"player1\" active=\"false\">\n        <Cell><Text id=\"player1-name\" text=\" Player1\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player1-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player1-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player1-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player2\" active=\"false\">\n        <Cell><Text id=\"player2-name\" text=\" Player2\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player2-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player2-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player2-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player3\" active=\"false\">\n        <Cell><Text id=\"player3-name\" text=\" Player3\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player3-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player3-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player3-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player4\" active=\"false\">\n        <Cell><Text id=\"player4-name\" text=\" Player4\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player4-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player4-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player4-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player5\" active=\"false\">\n        <Cell><Text id=\"player5-name\" text=\" Player5\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player5-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player5-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player5-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player6\" active=\"false\">\n        <Cell><Text id=\"player6-name\" text=\" Player6\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player6-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player6-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player6-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player7\" active=\"false\">\n        <Cell><Text id=\"player7-name\" text=\" Player7\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player7-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player7-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player7-total\" text=\"(0)\" /></Cell>\n    </Row>\n    <Row id=\"player8\" active=\"false\">\n        <Cell><Text id=\"player8-name\" text=\" Player8\" alignment=\"MiddleLeft\"/></Cell>\n        <Cell><Text id=\"player8-round\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player8-game\" text=\"0\" /></Cell>\n        <Cell><Text id=\"player8-total\" text=\"(0)\" /></Cell>\n    </Row>\n</TableLayout>",
   "VectorLines": [
     {
       "OwnerSteamID": 0,
@@ -359,37 +362,37 @@
     {
       "Position": {
         "x": 2.05851674,
-        "y": 1.47803164,
+        "y": 1.4815,
         "z": 1.07008147
       },
       "Rotation": {
-        "x": 0.0168715287,
+        "x": 0.0,
         "y": 179.999985,
-        "z": 0.07987651
+        "z": 0.0
       }
     },
     {
       "Position": {
         "x": -1.59988832,
-        "y": 1.483486,
+        "y": 1.4815,
         "z": 1.13147771
       },
       "Rotation": {
-        "x": 0.0168768615,
+        "x": 0.0,
         "y": 180.001236,
-        "z": 180.0799
+        "z": 180.0
       }
     },
     {
       "Position": {
         "x": -10.7649746,
-        "y": 1.50024092,
+        "y": 1.4815,
         "z": 15.0076151
       },
       "Rotation": {
-        "x": 359.93158,
+        "x": 0.0,
         "y": 315.000031,
-        "z": 359.955444
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -399,13 +402,13 @@
     {
       "Position": {
         "x": -12.8862915,
-        "y": 1.50297081,
+        "y": 1.4815,
         "z": 12.8862925
       },
       "Rotation": {
-        "x": 359.93158,
-        "y": 315.000061,
-        "z": 359.955444
+        "x": 0.0,
+        "y": 315.000031,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -415,13 +418,13 @@
     {
       "Position": {
         "x": -15.0076141,
-        "y": 1.50553882,
+        "y": 1.4815,
         "z": 10.7649736
       },
       "Rotation": {
-        "x": 359.93158,
+        "x": 0.0,
         "y": 315.000031,
-        "z": 359.955444
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -431,13 +434,13 @@
     {
       "Position": {
         "x": -12.5327368,
-        "y": 1.50540185,
+        "y": 1.4815,
         "z": 18.8967018
       },
       "Rotation": {
-        "x": 359.93158,
-        "y": 315.000061,
-        "z": 359.955444
+        "x": 0.0,
+        "y": 315.000031,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -447,13 +450,13 @@
     {
       "Position": {
         "x": -14.6540585,
-        "y": 1.50718594,
+        "y": 1.4815,
         "z": 16.7753811
       },
       "Rotation": {
-        "x": 359.93158,
+        "x": 0.0,
         "y": 315.000031,
-        "z": 359.955444
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -463,13 +466,13 @@
     {
       "Position": {
         "x": -16.7753716,
-        "y": 1.50940907,
+        "y": 1.4815,
         "z": 14.65406
       },
       "Rotation": {
-        "x": 359.93158,
+        "x": 0.0,
         "y": 315.000031,
-        "z": 359.955444
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -479,13 +482,13 @@
     {
       "Position": {
         "x": -18.8966885,
-        "y": 1.512001,
+        "y": 1.4815,
         "z": 12.5327387
       },
       "Rotation": {
-        "x": 359.93158,
+        "x": 0.0,
         "y": 315.000031,
-        "z": 359.955444
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -495,7 +498,7 @@
     {
       "Position": {
         "x": -13.9469662,
-        "y": 1.5109,
+        "y": 1.4815,
         "z": 24.5535336
       },
       "Rotation": {
@@ -511,7 +514,7 @@
     {
       "Position": {
         "x": -16.0682983,
-        "y": 1.512,
+        "y": 1.4815,
         "z": 22.4322014
       },
       "Rotation": {
@@ -527,7 +530,7 @@
     {
       "Position": {
         "x": -18.1896248,
-        "y": 1.5135,
+        "y": 1.4815,
         "z": 20.3108768
       },
       "Rotation": {
@@ -543,7 +546,7 @@
     {
       "Position": {
         "x": -20.3109512,
-        "y": 1.5154,
+        "y": 1.4815,
         "z": 18.18954
       },
       "Rotation": {
@@ -559,7 +562,7 @@
     {
       "Position": {
         "x": -22.4322777,
-        "y": 1.517,
+        "y": 1.4815,
         "z": 16.06823
       },
       "Rotation": {
@@ -575,7 +578,7 @@
     {
       "Position": {
         "x": -24.5536041,
-        "y": 1.5188,
+        "y": 1.4815,
         "z": 13.9469013
       },
       "Rotation": {
@@ -591,7 +594,7 @@
     {
       "Position": {
         "x": -25.35,
-        "y": 1.5215,
+        "y": 1.4815,
         "z": 7.499994
       },
       "Rotation": {
@@ -607,7 +610,7 @@
     {
       "Position": {
         "x": -25.35,
-        "y": 1.5201,
+        "y": 1.4815,
         "z": 4.499994
       },
       "Rotation": {
@@ -623,7 +626,7 @@
     {
       "Position": {
         "x": -25.35,
-        "y": 1.5187,
+        "y": 1.4815,
         "z": 1.499994
       },
       "Rotation": {
@@ -639,7 +642,7 @@
     {
       "Position": {
         "x": -25.35,
-        "y": 1.5173,
+        "y": 1.4815,
         "z": -1.500006
       },
       "Rotation": {
@@ -655,7 +658,7 @@
     {
       "Position": {
         "x": -25.35,
-        "y": 1.5159,
+        "y": 1.4815,
         "z": -4.500006
       },
       "Rotation": {
@@ -671,7 +674,7 @@
     {
       "Position": {
         "x": -25.35,
-        "y": 1.5145,
+        "y": 1.4815,
         "z": -7.500006
       },
       "Rotation": {
@@ -687,13 +690,13 @@
     {
       "Position": {
         "x": -20.349987,
-        "y": 1.50840592,
+        "y": 1.4815,
         "z": -4.50000525
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 269.999939,
-        "z": 0.0168727078
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -703,13 +706,13 @@
     {
       "Position": {
         "x": -20.3499584,
-        "y": 1.509274,
+        "y": 1.4815,
         "z": -1.50001144
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 270.000061,
-        "z": 0.016871497
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -719,13 +722,13 @@
     {
       "Position": {
         "x": -20.3499813,
-        "y": 1.51074088,
+        "y": 1.4815,
         "z": 1.499995
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 269.999878,
-        "z": 0.0168720167
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -735,13 +738,13 @@
     {
       "Position": {
         "x": -20.349987,
-        "y": 1.51158166,
+        "y": 1.4815,
         "z": 4.499996
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 269.999939,
-        "z": 0.0168719869
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -751,13 +754,13 @@
     {
       "Position": {
         "x": -16.3499813,
-        "y": 1.50593054,
+        "y": 1.4815,
         "z": 2.99999523
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 269.999878,
-        "z": 0.0168706756
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -767,13 +770,13 @@
     {
       "Position": {
         "x": -16.3499565,
-        "y": 1.50354064,
+        "y": 1.4815,
         "z": -9.567931E-06
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 270.0,
-        "z": 0.0168737434
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -783,13 +786,13 @@
     {
       "Position": {
         "x": -16.3499813,
-        "y": 1.50260437,
+        "y": 1.4815,
         "z": -3.00000477
       },
       "Rotation": {
-        "x": 359.920135,
-        "y": 269.9999,
-        "z": 0.0168708619
+        "x": 0.0,
+        "y": 269.999939,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -799,12 +802,12 @@
     {
       "Position": {
         "x": -24.5536041,
-        "y": 1.5108,
+        "y": 1.4815,
         "z": -13.9469013
       },
       "Rotation": {
         "x": 0.0,
-        "y": 225.0,
+        "y": 224.999985,
         "z": 0.0
       },
       "Tags": [
@@ -815,12 +818,12 @@
     {
       "Position": {
         "x": -22.4322777,
-        "y": 1.5087,
+        "y": 1.4815,
         "z": -16.06823
       },
       "Rotation": {
         "x": 0.0,
-        "y": 225.0,
+        "y": 224.999985,
         "z": 0.0
       },
       "Tags": [
@@ -831,12 +834,12 @@
     {
       "Position": {
         "x": -20.3109512,
-        "y": 1.506,
+        "y": 1.4815,
         "z": -18.18954
       },
       "Rotation": {
         "x": 0.0,
-        "y": 225.0,
+        "y": 224.999985,
         "z": 0.0
       },
       "Tags": [
@@ -847,12 +850,12 @@
     {
       "Position": {
         "x": -18.1896248,
-        "y": 1.5049,
+        "y": 1.4815,
         "z": -20.3108768
       },
       "Rotation": {
         "x": 0.0,
-        "y": 225.0,
+        "y": 224.999985,
         "z": 0.0
       },
       "Tags": [
@@ -863,12 +866,12 @@
     {
       "Position": {
         "x": -16.0682983,
-        "y": 1.5024,
+        "y": 1.4815,
         "z": -22.4322014
       },
       "Rotation": {
         "x": 0.0,
-        "y": 225.0,
+        "y": 224.999985,
         "z": 0.0
       },
       "Tags": [
@@ -879,12 +882,12 @@
     {
       "Position": {
         "x": -13.9469662,
-        "y": 1.4999,
+        "y": 1.4815,
         "z": -24.5535336
       },
       "Rotation": {
         "x": 0.0,
-        "y": 225.0,
+        "y": 224.999985,
         "z": 0.0
       },
       "Tags": [
@@ -895,13 +898,13 @@
     {
       "Position": {
         "x": -12.532752,
-        "y": 1.49334669,
+        "y": 1.4815,
         "z": -18.896698
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 224.999985,
-        "z": 0.06841158
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -911,13 +914,13 @@
     {
       "Position": {
         "x": -14.6540632,
-        "y": 1.49665344,
+        "y": 1.4815,
         "z": -16.775383
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 225.000046,
-        "z": 0.06841137
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -927,13 +930,13 @@
     {
       "Position": {
         "x": -16.7753811,
-        "y": 1.49935842,
+        "y": 1.4815,
         "z": -14.65406
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 224.999939,
-        "z": 0.0684109256
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -943,13 +946,13 @@
     {
       "Position": {
         "x": -18.8967018,
-        "y": 1.50315034,
+        "y": 1.4815,
         "z": -12.5327425
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 224.9999,
-        "z": 0.0684109256
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -959,13 +962,13 @@
     {
       "Position": {
         "x": -15.007617,
-        "y": 1.49971366,
+        "y": 1.4815,
         "z": -10.7649727
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 224.999939,
-        "z": 0.06841143
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -975,13 +978,13 @@
     {
       "Position": {
         "x": -12.8862963,
-        "y": 1.49657893,
+        "y": 1.4815,
         "z": -12.8862953
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 224.999939,
-        "z": 0.06841143
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -991,13 +994,13 @@
     {
       "Position": {
         "x": -10.76498,
-        "y": 1.49257445,
+        "y": 1.4815,
         "z": -15.0076122
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 224.999969,
-        "z": 0.06841094
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1007,7 +1010,7 @@
     {
       "Position": {
         "x": -7.5,
-        "y": 1.4835,
+        "y": 1.4815,
         "z": -25.35
       },
       "Rotation": {
@@ -1023,7 +1026,7 @@
     {
       "Position": {
         "x": -4.5,
-        "y": 1.4798,
+        "y": 1.4815,
         "z": -25.35
       },
       "Rotation": {
@@ -1039,7 +1042,7 @@
     {
       "Position": {
         "x": -1.5,
-        "y": 1.4751,
+        "y": 1.4815,
         "z": -25.35
       },
       "Rotation": {
@@ -1055,7 +1058,7 @@
     {
       "Position": {
         "x": 1.5,
-        "y": 1.4714,
+        "y": 1.4815,
         "z": -25.35
       },
       "Rotation": {
@@ -1071,7 +1074,7 @@
     {
       "Position": {
         "x": 4.5,
-        "y": 1.4677,
+        "y": 1.4815,
         "z": -25.35
       },
       "Rotation": {
@@ -1087,7 +1090,7 @@
     {
       "Position": {
         "x": 7.5,
-        "y": 1.464,
+        "y": 1.4815,
         "z": -25.35
       },
       "Rotation": {
@@ -1103,13 +1106,13 @@
     {
       "Position": {
         "x": 4.50002,
-        "y": 1.4695493,
+        "y": 1.4815,
         "z": -20.3500061
       },
       "Rotation": {
-        "x": 0.0168715287,
+        "x": 0.0,
         "y": 180.000061,
-        "z": 0.07987803
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1119,13 +1122,13 @@
     {
       "Position": {
         "x": 1.50000274,
-        "y": 1.47269762,
+        "y": 1.4815,
         "z": -20.3500023
       },
       "Rotation": {
-        "x": 0.0168724041,
+        "x": 0.0,
         "y": 180.0,
-        "z": 0.07987791
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1135,13 +1138,13 @@
     {
       "Position": {
         "x": -1.499981,
-        "y": 1.47810018,
+        "y": 1.4815,
         "z": -20.3500042
       },
       "Rotation": {
-        "x": 0.0168713517,
+        "x": 0.0,
         "y": 180.000046,
-        "z": 0.07987748
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1151,13 +1154,13 @@
     {
       "Position": {
         "x": -4.499981,
-        "y": 1.48224151,
+        "y": 1.4815,
         "z": -20.350008
       },
       "Rotation": {
-        "x": 0.016872054,
+        "x": 0.0,
         "y": 180.000031,
-        "z": 0.0798771456
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1167,13 +1170,13 @@
     {
       "Position": {
         "x": -2.99998879,
-        "y": 1.48029864,
+        "y": 1.4815,
         "z": -16.3500023
       },
       "Rotation": {
-        "x": 0.0168723576,
+        "x": 0.0,
         "y": 179.999969,
-        "z": 0.07987784
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1183,13 +1186,13 @@
     {
       "Position": {
         "x": 1.92909756E-05,
-        "y": 1.47653723,
+        "y": 1.4815,
         "z": -16.3500023
       },
       "Rotation": {
-        "x": 0.0168713853,
+        "x": 0.0,
         "y": 180.000031,
-        "z": 0.07987759
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1199,13 +1202,13 @@
     {
       "Position": {
         "x": 3.00001264,
-        "y": 1.47251439,
+        "y": 1.4815,
         "z": -16.3500023
       },
       "Rotation": {
-        "x": 0.01687031,
+        "x": 0.0,
         "y": 180.0,
-        "z": 0.0798755363
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1215,13 +1218,13 @@
     {
       "Position": {
         "x": 10.7650042,
-        "y": 1.46246207,
+        "y": 1.4815,
         "z": -15.00762
       },
       "Rotation": {
-        "x": 0.0684116855,
+        "x": 0.0,
         "y": 135.000015,
-        "z": 0.0445511527
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1231,13 +1234,13 @@
     {
       "Position": {
         "x": 12.8863211,
-        "y": 1.45989418,
+        "y": 1.4815,
         "z": -12.8862991
       },
       "Rotation": {
-        "x": 0.06841175,
+        "x": 0.0,
         "y": 135.000015,
-        "z": 0.04455115
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1247,13 +1250,13 @@
     {
       "Position": {
         "x": 15.0076389,
-        "y": 1.45743239,
+        "y": 1.4815,
         "z": -10.7649765
       },
       "Rotation": {
-        "x": 0.06841226,
+        "x": 0.0,
         "y": 135.0,
-        "z": 0.0445520543
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1263,13 +1266,13 @@
     {
       "Position": {
         "x": 12.5327663,
-        "y": 1.45918715,
+        "y": 1.4815,
         "z": -18.89671
       },
       "Rotation": {
-        "x": 0.0684120059,
+        "x": 0.0,
         "y": 135.0,
-        "z": 0.0445521176
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1279,13 +1282,13 @@
     {
       "Position": {
         "x": 14.6540842,
-        "y": 1.45676017,
+        "y": 1.4815,
         "z": -16.7753868
       },
       "Rotation": {
-        "x": 0.06841156,
+        "x": 0.0,
         "y": 135.000046,
-        "z": 0.04455093
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1295,13 +1298,13 @@
     {
       "Position": {
         "x": 16.7753963,
-        "y": 1.45412946,
+        "y": 1.4815,
         "z": -14.6540661
       },
       "Rotation": {
-        "x": 0.06841067,
+        "x": 0.0,
         "y": 135.000031,
-        "z": 0.04455172
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1311,13 +1314,13 @@
     {
       "Position": {
         "x": 18.896719,
-        "y": 1.45171666,
+        "y": 1.4815,
         "z": -12.5327435
       },
       "Rotation": {
-        "x": 0.0684115,
+        "x": 0.0,
         "y": 135.000031,
-        "z": 0.0445514061
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1327,7 +1330,7 @@
     {
       "Position": {
         "x": 13.9469662,
-        "y": 1.4545,
+        "y": 1.4815,
         "z": -24.5535336
       },
       "Rotation": {
@@ -1343,7 +1346,7 @@
     {
       "Position": {
         "x": 16.0682983,
-        "y": 1.4534,
+        "y": 1.4815,
         "z": -22.4322014
       },
       "Rotation": {
@@ -1359,7 +1362,7 @@
     {
       "Position": {
         "x": 18.1896248,
-        "y": 1.4517,
+        "y": 1.4815,
         "z": -20.3108768
       },
       "Rotation": {
@@ -1375,7 +1378,7 @@
     {
       "Position": {
         "x": 20.3109512,
-        "y": 1.4506,
+        "y": 1.4815,
         "z": -18.18954
       },
       "Rotation": {
@@ -1391,7 +1394,7 @@
     {
       "Position": {
         "x": 22.4322777,
-        "y": 1.4491,
+        "y": 1.4815,
         "z": -16.06823
       },
       "Rotation": {
@@ -1407,7 +1410,7 @@
     {
       "Position": {
         "x": 24.5536041,
-        "y": 1.4474,
+        "y": 1.4815,
         "z": -13.9469013
       },
       "Rotation": {
@@ -1423,13 +1426,13 @@
     {
       "Position": {
         "x": 16.3500042,
-        "y": 1.45906472,
+        "y": 1.4815,
         "z": -3.00000143
       },
       "Rotation": {
-        "x": 0.07987607,
+        "x": 0.0,
         "y": 90.00002,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1439,13 +1442,13 @@
     {
       "Position": {
         "x": 16.3500061,
-        "y": 1.46008384,
+        "y": 1.4815,
         "z": -1.85231681E-06
       },
       "Rotation": {
-        "x": 0.0798758343,
+        "x": 0.0,
         "y": 90.00007,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1455,13 +1458,13 @@
     {
       "Position": {
         "x": 16.350008,
-        "y": 1.45985448,
+        "y": 1.4815,
         "z": 2.99999762
       },
       "Rotation": {
-        "x": 0.07987651,
+        "x": 0.0,
         "y": 90.00001,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1471,13 +1474,13 @@
     {
       "Position": {
         "x": 20.35002,
-        "y": 1.45299292,
+        "y": 1.4815,
         "z": -4.50000429
       },
       "Rotation": {
-        "x": 0.07987614,
+        "x": 0.0,
         "y": 89.99994,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1487,13 +1490,13 @@
     {
       "Position": {
         "x": 20.35002,
-        "y": 1.45385492,
+        "y": 1.4815,
         "z": -1.50000393
       },
       "Rotation": {
-        "x": 0.0798759162,
+        "x": 0.0,
         "y": 89.99994,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1503,13 +1506,13 @@
     {
       "Position": {
         "x": 20.3500214,
-        "y": 1.45460379,
+        "y": 1.4815,
         "z": 1.49999619
       },
       "Rotation": {
-        "x": 0.0798762,
+        "x": 0.0,
         "y": 89.99994,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1519,13 +1522,13 @@
     {
       "Position": {
         "x": 20.3500023,
-        "y": 1.45521927,
+        "y": 1.4815,
         "z": 4.49999952
       },
       "Rotation": {
-        "x": 0.079876475,
+        "x": 0.0,
         "y": 90.0000458,
-        "z": 359.983124
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1535,7 +1538,7 @@
     {
       "Position": {
         "x": 25.35,
-        "y": 1.4495,
+        "y": 1.4815,
         "z": 7.49999
       },
       "Rotation": {
@@ -1551,7 +1554,7 @@
     {
       "Position": {
         "x": 25.35,
-        "y": 1.4482,
+        "y": 1.4815,
         "z": 4.49999
       },
       "Rotation": {
@@ -1567,7 +1570,7 @@
     {
       "Position": {
         "x": 25.35,
-        "y": 1.4469,
+        "y": 1.4815,
         "z": 1.49999
       },
       "Rotation": {
@@ -1583,7 +1586,7 @@
     {
       "Position": {
         "x": 25.35,
-        "y": 1.4456,
+        "y": 1.4815,
         "z": -1.50001
       },
       "Rotation": {
@@ -1599,7 +1602,7 @@
     {
       "Position": {
         "x": 25.35,
-        "y": 1.4443,
+        "y": 1.4815,
         "z": -4.50001
       },
       "Rotation": {
@@ -1615,7 +1618,7 @@
     {
       "Position": {
         "x": 25.35,
-        "y": 1.443,
+        "y": 1.4815,
         "z": -7.50001
       },
       "Rotation": {
@@ -1631,13 +1634,13 @@
     {
       "Position": {
         "x": 15.0076313,
-        "y": 1.46399128,
+        "y": 1.4815,
         "z": 10.76497
       },
       "Rotation": {
-        "x": 0.0445512235,
+        "x": 0.0,
         "y": 44.9999771,
-        "z": 359.93158
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1647,13 +1650,13 @@
     {
       "Position": {
         "x": 12.8863144,
-        "y": 1.46780121,
+        "y": 1.4815,
         "z": 12.8862877
       },
       "Rotation": {
-        "x": 0.0445508733,
+        "x": 0.0,
         "y": 44.99996,
-        "z": 359.93158
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1663,13 +1666,13 @@
     {
       "Position": {
         "x": 10.7649965,
-        "y": 1.47095871,
+        "y": 1.4815,
         "z": 15.0076065
       },
       "Rotation": {
-        "x": 0.0445519276,
-        "y": 44.9999123,
-        "z": 359.93158
+        "x": 0.0,
+        "y": 44.9999161,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1679,13 +1682,13 @@
     {
       "Position": {
         "x": 12.5327654,
-        "y": 1.46937072,
+        "y": 1.4815,
         "z": 18.8966961
       },
       "Rotation": {
-        "x": 0.0445518456,
+        "x": 0.0,
         "y": 44.99996,
-        "z": 359.93158
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1695,13 +1698,13 @@
     {
       "Position": {
         "x": 14.6540775,
-        "y": 1.46634674,
+        "y": 1.4815,
         "z": 16.7753773
       },
       "Rotation": {
-        "x": 0.0445512347,
+        "x": 0.0,
         "y": 44.99996,
-        "z": 359.93158
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1711,13 +1714,13 @@
     {
       "Position": {
         "x": 16.7753963,
-        "y": 1.46264231,
+        "y": 1.4815,
         "z": 14.6540565
       },
       "Rotation": {
-        "x": 0.044551447,
+        "x": 0.0,
         "y": 44.9999962,
-        "z": 359.93158
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1727,13 +1730,13 @@
     {
       "Position": {
         "x": 18.89671,
-        "y": 1.46011734,
+        "y": 1.4815,
         "z": 12.5327377
       },
       "Rotation": {
-        "x": 0.04455175,
-        "y": 44.99995,
-        "z": 359.93158
+        "x": 0.0,
+        "y": 44.9999542,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1743,12 +1746,12 @@
     {
       "Position": {
         "x": 24.5536041,
-        "y": 1.4505,
+        "y": 1.4815,
         "z": 13.9469013
       },
       "Rotation": {
         "x": 0.0,
-        "y": 45.0,
+        "y": 45.0000038,
         "z": 0.0
       },
       "Tags": [
@@ -1759,12 +1762,12 @@
     {
       "Position": {
         "x": 22.4322777,
-        "y": 1.4526,
+        "y": 1.4815,
         "z": 16.06823
       },
       "Rotation": {
         "x": 0.0,
-        "y": 45.0,
+        "y": 45.0000038,
         "z": 0.0
       },
       "Tags": [
@@ -1775,12 +1778,12 @@
     {
       "Position": {
         "x": 20.3109512,
-        "y": 1.4551,
+        "y": 1.4815,
         "z": 18.18954
       },
       "Rotation": {
         "x": 0.0,
-        "y": 45.0,
+        "y": 45.0000038,
         "z": 0.0
       },
       "Tags": [
@@ -1791,12 +1794,12 @@
     {
       "Position": {
         "x": 18.1896248,
-        "y": 1.4572,
+        "y": 1.4815,
         "z": 20.3108768
       },
       "Rotation": {
         "x": 0.0,
-        "y": 45.0,
+        "y": 45.0000038,
         "z": 0.0
       },
       "Tags": [
@@ -1807,12 +1810,12 @@
     {
       "Position": {
         "x": 16.0682983,
-        "y": 1.4597,
+        "y": 1.4815,
         "z": 22.4322014
       },
       "Rotation": {
         "x": 0.0,
-        "y": 45.0,
+        "y": 45.0000038,
         "z": 0.0
       },
       "Tags": [
@@ -1823,12 +1826,12 @@
     {
       "Position": {
         "x": 13.9469662,
-        "y": 1.4622,
+        "y": 1.4815,
         "z": 24.5535336
       },
       "Rotation": {
         "x": 0.0,
-        "y": 45.0,
+        "y": 45.0000038,
         "z": 0.0
       },
       "Tags": [
@@ -1839,13 +1842,13 @@
     {
       "Position": {
         "x": 3.00001931,
-        "y": 1.48247647,
+        "y": 1.4815,
         "z": 16.3499966
       },
       "Rotation": {
-        "x": 359.983124,
+        "x": 0.0,
         "y": 3.35199256E-05,
-        "z": 359.920135
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1855,13 +1858,13 @@
     {
       "Position": {
         "x": 1.88509439E-05,
-        "y": 1.48616028,
+        "y": 1.4815,
         "z": 16.3499966
       },
       "Rotation": {
-        "x": 359.983124,
+        "x": 0.0,
         "y": 2.79605465E-05,
-        "z": 359.920135
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1871,13 +1874,13 @@
     {
       "Position": {
         "x": -2.99997473,
-        "y": 1.490155,
+        "y": 1.4815,
         "z": 16.3499947
       },
       "Rotation": {
-        "x": 359.983124,
+        "x": 0.0,
         "y": -4.51540427E-06,
-        "z": 359.920135
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1887,13 +1890,13 @@
     {
       "Position": {
         "x": 4.50001144,
-        "y": 1.48141825,
+        "y": 1.4815,
         "z": 20.3499985
       },
       "Rotation": {
-        "x": 359.983124,
-        "y": 1.86146212E-06,
-        "z": 359.920135
+        "x": 0.0,
+        "y": 1.86147031E-06,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -1903,7 +1906,7 @@
     {
       "Position": {
         "x": 7.5,
-        "y": 1.481,
+        "y": 1.4815,
         "z": 25.35
       },
       "Rotation": {
@@ -1919,7 +1922,7 @@
     {
       "Position": {
         "x": 4.5,
-        "y": 1.4857,
+        "y": 1.4815,
         "z": 25.35
       },
       "Rotation": {
@@ -1935,7 +1938,7 @@
     {
       "Position": {
         "x": 1.5,
-        "y": 1.4904,
+        "y": 1.4815,
         "z": 25.35
       },
       "Rotation": {
@@ -1951,7 +1954,7 @@
     {
       "Position": {
         "x": -1.5,
-        "y": 1.4941,
+        "y": 1.4815,
         "z": 25.35
       },
       "Rotation": {
@@ -1967,7 +1970,7 @@
     {
       "Position": {
         "x": -4.5,
-        "y": 1.4978,
+        "y": 1.4815,
         "z": 25.35
       },
       "Rotation": {
@@ -1983,7 +1986,7 @@
     {
       "Position": {
         "x": -7.5,
-        "y": 1.5015,
+        "y": 1.4815,
         "z": 25.35
       },
       "Rotation": {
@@ -1999,13 +2002,13 @@
     {
       "Position": {
         "x": 1.500018,
-        "y": 1.48615754,
+        "y": 1.4815,
         "z": 20.3499985
       },
       "Rotation": {
-        "x": 359.983124,
+        "x": 0.0,
         "y": -4.17277124E-06,
-        "z": 359.920135
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -2015,13 +2018,13 @@
     {
       "Position": {
         "x": -1.499981,
-        "y": 1.48968256,
+        "y": 1.4815,
         "z": 20.3499966
       },
       "Rotation": {
-        "x": 359.983124,
-        "y": 4.43910649E-05,
-        "z": 359.920135
+        "x": 0.0,
+        "y": 4.43910831E-05,
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -2031,13 +2034,13 @@
     {
       "Position": {
         "x": -4.499981,
-        "y": 1.49355316,
+        "y": 1.4815,
         "z": 20.3499966
       },
       "Rotation": {
-        "x": 359.983124,
+        "x": 0.0,
         "y": 3.66454624E-05,
-        "z": 359.920135
+        "z": 0.0
       },
       "Tags": [
         "number",
@@ -2047,7 +2050,7 @@
     {
       "Position": {
         "x": 3.93726015,
-        "y": 1.46729124,
+        "y": 1.4815,
         "z": -29.6437588
       },
       "Rotation": {
@@ -2063,13 +2066,13 @@
     {
       "Position": {
         "x": 25.4055958,
-        "y": 1.44047785,
+        "y": 1.4815,
         "z": -19.8846016
       },
       "Rotation": {
-        "x": 0.06841207,
+        "x": 0.0,
         "y": 134.999008,
-        "z": 0.0445497632
+        "z": 0.0
       },
       "Tags": [
         "Orange",
@@ -2079,13 +2082,13 @@
     {
       "Position": {
         "x": 29.59273,
-        "y": 1.44140351,
+        "y": 1.4815,
         "z": 3.79719687
       },
       "Rotation": {
-        "x": 0.07990135,
+        "x": 0.0,
         "y": 90.08177,
-        "z": 359.983246
+        "z": 0.0
       },
       "Tags": [
         "Blue",
@@ -2095,13 +2098,13 @@
     {
       "Position": {
         "x": 19.9420433,
-        "y": 1.46133447,
+        "y": 1.4815,
         "z": 25.0803356
       },
       "Rotation": {
-        "x": 0.0445633419,
-        "y": 45.010334,
-        "z": 359.9316
+        "x": 0.0,
+        "y": 45.0103378,
+        "z": 0.0
       },
       "Tags": [
         "Pink",
@@ -2111,13 +2114,13 @@
     {
       "Position": {
         "x": -25.1645832,
-        "y": 1.52158785,
+        "y": 1.4815,
         "z": 19.818718
       },
       "Rotation": {
-        "x": 359.9316,
+        "x": 0.0,
         "y": 315.0212,
-        "z": 359.9554
+        "z": 0.0
       },
       "Tags": [
         "Purple",
@@ -2127,13 +2130,13 @@
     {
       "Position": {
         "x": -29.554945,
-        "y": 1.5210712,
+        "y": 1.4815,
         "z": -3.68558931
       },
       "Rotation": {
-        "x": 359.920135,
+        "x": 0.0,
         "y": 270.001617,
-        "z": 0.01687027
+        "z": 0.0
       },
       "Tags": [
         "Red",
@@ -2143,13 +2146,13 @@
     {
       "Position": {
         "x": -19.9618874,
-        "y": 1.502101,
+        "y": 1.4815,
         "z": -25.2128544
       },
       "Rotation": {
-        "x": 359.955444,
+        "x": 0.0,
         "y": 225.008255,
-        "z": 0.06840339
+        "z": 0.0
       },
       "Tags": [
         "Yellow",
@@ -2159,13 +2162,13 @@
     {
       "Position": {
         "x": -3.7331214,
-        "y": 1.49468458,
+        "y": 1.4815,
         "z": 29.6272964
       },
       "Rotation": {
-        "x": 359.983124,
-        "y": -2.10948838E-05,
-        "z": 359.920135
+        "x": 0.0,
+        "y": -2.10949E-05,
+        "z": 0.0
       },
       "Tags": [
         "Green",
@@ -2215,6 +2218,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "White",
       "LuaScript": "",
@@ -2262,6 +2266,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Red",
       "LuaScript": "",
@@ -2309,6 +2314,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Green",
       "LuaScript": "",
@@ -2356,6 +2362,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Blue",
       "LuaScript": "",
@@ -2402,6 +2409,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978795929/723C50F43FAB3DE3DC12CB8460536E8CB34B60A3/",
@@ -2454,6 +2462,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978795929/723C50F43FAB3DE3DC12CB8460536E8CB34B60A3/",
@@ -2506,6 +2515,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978795929/723C50F43FAB3DE3DC12CB8460536E8CB34B60A3/",
@@ -2558,6 +2568,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978795929/723C50F43FAB3DE3DC12CB8460536E8CB34B60A3/",
@@ -2611,10 +2622,12 @@
       "Tooltip": false,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "MaterialIndex": 1,
-      "LuaScript": "GameOptionDefinitions = {\r\n    {id = \"Autostart\", label = \"Autostart next round\", description = \"Off\\nFlip 7: Only after Flip 7 reached\\nRound: Only everyone stayed/busted\\nAlways\", type = \"selection\", default = 4, selection = {\"Off\", \"Flip 7\", \"Round\", \"Always\"}},\r\n    {id = \"AutostartSeconds\", label = \"Autostart countdown\", description = \"in seconds\", type = \"input\", default = 5},\r\n    {id = \"NextRoundPlayer\", label = \"Next round starting player\", description = \"CW: Clockwise\\nCCW: Counter-Clockwise\\nRandom\\nLowest: Player with lowest score\\nHighest: Player with highest score\", type = \"selection\", default = 1, selection = {\"CW\", \"CCW\", \"Random\", \"Lowest\", \"Highest\"}},\r\n    --{id = \"NextGamePlayer\", label = \"Next game starting player\", description = \"\", type = \"selection\", default = 1, selection = {\"Random\", \"Next\", \"Lowest\", \"Highest\"}},\r\n    {id = \"Scoreboard\", label = \"Scoreboard\", description = \"\", type = \"bool\", default = true},\r\n    {id = \"ColoredTokens\", label = \"Colored tokens\", description = \"\", type = \"bool\", default = true},\r\n    {id = \"ActionBlocker\", label = \"Action card blocker\", description = \"\", type = \"bool\", default = true},\r\n    {id = \"MoveSecondChance\", label = \"Move Second Chance\", description = \"\", type = \"bool\", default = true},\r\n    --{id = \"CheatMode\", label = \"Cheat Mode\", description = \"\", type = \"bool\", default = false},\r\n    --{id = \"Debug\", label = \"Debug Mode\", description = \"\", type = \"bool\", default = false}\r\n}\r\n\r\n-- Config ENUM\r\nCONFIG = {\r\n    AUTOSTART = {\r\n        OFF = 1,\r\n        FLIP7 = 2,\r\n        ROUND = 3,\r\n        ALWAYS = 4\r\n    },\r\n    NEXT_PLAYER = {\r\n        CW = 1,\r\n        CCW = 2,\r\n        RANDOM = 3,\r\n        LOWEST = 4,\r\n        HIGHEST = 5,\r\n    }\r\n}\r\n\r\nlocal Config = {}\r\n\r\nfunction None() end\r\n\r\nfunction Config:constructor(object, savedData)\r\n    self._self = object\r\n    self.visible = false\r\n    self.config = {}\r\n    self.configDefinition = {}\r\n\r\n    for _, configData in ipairs(GameOptionDefinitions) do\r\n        self.config[configData.id] = configData.default\r\n        self.configDefinition[configData.id] = configData\r\n    end\r\n\r\n    self:loadConfig(savedData)\r\n    self:createToggleButton()\r\n    self:push()\r\nend\r\n\r\nfunction Config:loadConfig(data)\r\n    if data == \"\" then return end\r\n    data = JSON.decode(data)\r\n    for k, v in pairs(data or {}) do\r\n        if self.configDefinition[k] then\r\n            self.config[k] = v\r\n        end\r\n    end\r\nend\r\n\r\nfunction Config:createButton(params)\r\n    if not params or not params.click_function then print(\"Invalid params\") return false end\r\n    self.buttonData[params.click_function] = self.buttonIndex\r\n    self.buttonIndex = self.buttonIndex + 1\r\n    return self._self.createButton(params)\r\nend\r\n\r\nfunction Config:createInput(params)\r\n    if not params or not params.input_function then print(\"Invalid params\") return false end\r\n    self.inputData[params.input_function] = self.inputIndex\r\n    self.inputIndex = self.inputIndex + 1\r\n    return self._self.createInput(params)\r\nend\r\n\r\nfunction Config:clear()\r\n    self._self.clearButtons()\r\n    self._self.clearInputs()\r\n\r\n    self.buttonIndex, self.inputIndex = 0, 0\r\n    self.buttonData, self.inputData = {}, {}\r\nend\r\n\r\nfunction Config:createToggleButton()\r\n    self:clear()\r\n\r\n    self:createButton({\r\n        click_function = \"ToggleConfigPanel\",\r\n        function_owner = self._self,\r\n        label          = \"Configurations\",\r\n        position       = {0, 0.25, 0},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {0.4, 1, 0.4},\r\n        width          = 4000,\r\n        height         = 1000,\r\n        color          = \"White\",\r\n        font_color     = \"Black\",\r\n        font_size      = 600,\r\n    })\r\n\r\n    self.visible = false\r\nend\r\n\r\nfunction Config:toggleConfigPanel()\r\n    if self.visible then return self:createToggleButton() end\r\n\r\n    local offset = 0\r\n    for i, configData in ipairs(GameOptionDefinitions) do\r\n        local option = configData.id\r\n\r\n        -- Labels\r\n        self:createButton({\r\n            click_function = \"None\",\r\n            function_owner = self._self,\r\n            label          = configData.label,\r\n            position       = {0, 0.25, -2 - offset*1},\r\n            rotation       = {0, 180, 0},\r\n            scale          = {0.35, 1, 0.35},\r\n            width          = 0,\r\n            height         = 0,\r\n            font_color     = \"White\",\r\n            font_size      = 1500,\r\n        })\r\n\r\n        local position = {-5, 0.25, -2 - offset*1}\r\n        local value = self.config[option]\r\n\r\n        if configData.type == \"bool\" then\r\n            self:createButton({\r\n                click_function = option,\r\n                function_owner = self._self,\r\n                label          = value and string.char(10008) or \"\",\r\n                tooltip        = configData.description or \"\",\r\n                position       = position,\r\n                rotation       = {0, 180, 0},\r\n                scale          = {0.35, 1, 0.35},\r\n                width          = 1000,\r\n                height         = 1000,\r\n                font_color     = \"Black\",\r\n                font_size      = 2000,\r\n            })\r\n\r\n        elseif configData.type == \"input\" then\r\n            self:createInput({\r\n                label           = \"\",\r\n                tooltip        = configData.description or \"\",\r\n                input_function  = option,\r\n                function_owner  = self._self,\r\n                validation      = 2,\r\n                alignment       = 3,\r\n                position        = position,\r\n                rotation        = {0, 180, 0},\r\n                scale           = {0.35, 1, 0.35},\r\n                width           = 1500,\r\n                height          = 1000,\r\n                font_size       = 1200,\r\n                font_color      = \"Black\",\r\n                value           = value,\r\n            })\r\n\r\n        elseif configData.type == \"selection\" then\r\n            self:createButton({\r\n                click_function = option,\r\n                function_owner = self._self,\r\n                label          = configData.selection[value],\r\n                tooltip        = configData.description or \"\",\r\n                position       = position,\r\n                rotation       = {0, 180, 0},\r\n                scale          = {0.35, 1, 0.35},\r\n                width          = 4000,\r\n                height         = 1000,\r\n                font_color     = \"Black\",\r\n                font_size      = 2000,\r\n            })\r\n\r\n        end\r\n\r\n        offset = offset + 1\r\n    end\r\n\r\n    self.visible = true\r\nend\r\n\r\nfunction Config:inputEdit(button, object, color, input, stillEditing)\r\n    if stillEditing then return end\r\n    if self.config[button] == nil then return end\r\n\r\n    local index = self.buttonData[button]\r\n    local input = tonumber(input)\r\n\r\n    if input then\r\n        local fixedinput = math.max(math.min(input, 10), 1)\r\n\r\n        self.config[button] = fixedinput\r\n        self:push()\r\n\r\n        if fixedinput ~= input then\r\n            self._self.editInput({index = index, value = tostring(self.config[button])})\r\n        end\r\n    else\r\n        self._self.editInput({index = index, value = tostring(self.config[button])})\r\n    end\r\nend\r\n\r\nfunction Config:toggleCheckbox(button, object, color, alt)\r\n    if alt then return end\r\n    if self.config[button] == nil then return end\r\n\r\n    local index = self.buttonData[button]\r\n    self.config[button] = not self.config[button]\r\n    self._self.editButton({index = index, label = self.config[button] and string.char(10008) or \"\"})\r\n    self:push()\r\nend\r\n\r\nfunction Config:toggleSelection(button, object, color, alt)\r\n    if alt then return end\r\n    if self.config[button] == nil then return end\r\n\r\n    local index = self.buttonData[button]\r\n    self.config[button] = self.config[button] + 1\r\n    if self.config[button] > #self.configDefinition[button].selection then self.config[button] = 1 end\r\n    local next = self.configDefinition[button].selection[self.config[button]]\r\n\r\n    self._self.editButton({index = index, label = next})\r\n    self:push()\r\nend\r\n\r\nfunction Config:push()\r\n    Global.call(\"UpdateGameOptions\", self.config)\r\nend\r\n\r\n-- Wrapper functions\r\nfunction ToggleConfigPanel(...) return config:toggleConfigPanel(...) end\r\nfor _, v in ipairs(GameOptionDefinitions) do if v.type == \"input\" then _G[v.id] = function(...) return config:inputEdit(v.id, ...) end end end\r\nfor _, v in ipairs(GameOptionDefinitions) do if v.type == \"selection\" then _G[v.id] = function(...) return config:toggleSelection(v.id, ...) end end end\r\nfor _, v in ipairs(GameOptionDefinitions) do if v.type == \"bool\" then _G[v.id] = function(...) return config:toggleCheckbox(v.id, ...) end end end\r\n\r\n-- Events\r\nfunction onLoad(savedData)\r\n    Global.setTable(\"CONFIG\", CONFIG)\r\n    config = new(Config, self, savedData)\r\nend\r\n\r\nfunction onSave()\r\n    if config and config.config then\r\n        return JSON.encode(config.config or {})\r\n    end\r\nend\r\n\r\n-- Utils\r\n-- class (credits sbx320/classlib)\r\nfunction new(class, ...)\r\n\tassert(type(class) == \"table\", \"first argument provided to new is not a table\")\r\n\r\n\tlocal instance = setmetatable({},\r\n\t\t{\r\n\t\t\t__index = class;\r\n\t\t\t__super = { class };\r\n\t\t\t__newindex = class.__newindex;\r\n\t\t\t__call = class.__call;\r\n\t\t\t__len = class.__len;\r\n\t\t\t__unm = class.__unm;\r\n\t\t\t__add = class.__add;\r\n\t\t\t__sub = class.__sub;\r\n\t\t\t__mul = class.__mul;\r\n\t\t\t__div = class.__div;\r\n\t\t\t__pow = class.__pow;\r\n\t\t\t__concat = class.__concat;\t\t\r\n\t\t})\r\n\r\n\tif rawget(class, \"constructor\") then rawget(class, \"constructor\")(instance, ...) end\r\n\tinstance.constructor = false\r\n\r\n\treturn instance\r\nend",
-      "LuaScriptState": ""
+      "LuaScript": "GameOptionDefinitions = {\n    {id = \"Autostart\", label = \"Autostart next round\", description = \"Off\\nFlip 7: Only after Flip 7 reached\\nRound: Only everyone stayed/busted\\nAlways\", type = \"selection\", default = 4, selection = {\"Off\", \"Flip 7\", \"Round\", \"Always\"}},\n    {id = \"AutostartSeconds\", label = \"Autostart countdown\", description = \"in seconds\", type = \"input\", default = 5},\n    {id = \"NextRoundPlayer\", label = \"Next round starting player\", description = \"CW: Clockwise\\nCCW: Counter-Clockwise\\nRandom\\nLowest: Player with lowest score\\nHighest: Player with highest score\", type = \"selection\", default = 1, selection = {\"CW\", \"CCW\", \"Random\", \"Lowest\", \"Highest\"}},\n    --{id = \"NextGamePlayer\", label = \"Next game starting player\", description = \"\", type = \"selection\", default = 1, selection = {\"Random\", \"Next\", \"Lowest\", \"Highest\"}},\n    {id = \"Scoreboard\", label = \"Scoreboard\", description = \"\", type = \"bool\", default = true},\n    {id = \"ColoredTokens\", label = \"Colored tokens\", description = \"\", type = \"bool\", default = true},\n    {id = \"ActionBlocker\", label = \"Action card blocker\", description = \"\", type = \"bool\", default = true},\n    {id = \"MoveSecondChance\", label = \"Move Second Chance\", description = \"\", type = \"bool\", default = true},\n    --{id = \"CheatMode\", label = \"Cheat Mode\", description = \"\", type = \"bool\", default = false},\n    --{id = \"Debug\", label = \"Debug Mode\", description = \"\", type = \"bool\", default = false}\n}\n\n-- Config ENUM\nCONFIG = {\n    AUTOSTART = {\n        OFF = 1,\n        FLIP7 = 2,\n        ROUND = 3,\n        ALWAYS = 4\n    },\n    NEXT_PLAYER = {\n        CW = 1,\n        CCW = 2,\n        RANDOM = 3,\n        LOWEST = 4,\n        HIGHEST = 5,\n    }\n}\n\nlocal Config = {}\n\nfunction None() end\n\nfunction Config:constructor(object, savedData)\n    self._self = object\n    self.visible = false\n    self.config = {}\n    self.configDefinition = {}\n\n    for _, configData in ipairs(GameOptionDefinitions) do\n        self.config[configData.id] = configData.default\n        self.configDefinition[configData.id] = configData\n    end\n\n    self:loadConfig(savedData)\n    self:createToggleButton()\n    self:push()\nend\n\nfunction Config:loadConfig(data)\n    if data == \"\" then return end\n    data = JSON.decode(data)\n    for k, v in pairs(data or {}) do\n        if self.configDefinition[k] then\n            self.config[k] = v\n        end\n    end\nend\n\nfunction Config:createButton(params)\n    if not params or not params.click_function then print(\"Invalid params\") return false end\n    self.buttonData[params.click_function] = self.buttonIndex\n    self.buttonIndex = self.buttonIndex + 1\n    return self._self.createButton(params)\nend\n\nfunction Config:createInput(params)\n    if not params or not params.input_function then print(\"Invalid params\") return false end\n    self.inputData[params.input_function] = self.inputIndex\n    self.inputIndex = self.inputIndex + 1\n    return self._self.createInput(params)\nend\n\nfunction Config:clear()\n    self._self.clearButtons()\n    self._self.clearInputs()\n\n    self.buttonIndex, self.inputIndex = 0, 0\n    self.buttonData, self.inputData = {}, {}\nend\n\nfunction Config:createToggleButton()\n    self:clear()\n\n    self:createButton({\n        click_function = \"ToggleConfigPanel\",\n        function_owner = self._self,\n        label          = \"Configurations\",\n        position       = {0, 0.25, 0},\n        rotation       = {0, 180, 0},\n        scale          = {0.4, 1, 0.4},\n        width          = 4000,\n        height         = 1000,\n        color          = \"White\",\n        font_color     = \"Black\",\n        font_size      = 600,\n    })\n\n    self.visible = false\nend\n\nfunction Config:toggleConfigPanel()\n    if self.visible then return self:createToggleButton() end\n\n    local offset = 0\n    for i, configData in ipairs(GameOptionDefinitions) do\n        local option = configData.id\n\n        -- Labels\n        self:createButton({\n            click_function = \"None\",\n            function_owner = self._self,\n            label          = configData.label,\n            position       = {0, 0.25, -2 - offset*1},\n            rotation       = {0, 180, 0},\n            scale          = {0.35, 1, 0.35},\n            width          = 0,\n            height         = 0,\n            font_color     = \"White\",\n            font_size      = 1500,\n        })\n\n        local position = {-5, 0.25, -2 - offset*1}\n        local value = self.config[option]\n\n        if configData.type == \"bool\" then\n            self:createButton({\n                click_function = option,\n                function_owner = self._self,\n                label          = value and string.char(10008) or \"\",\n                tooltip        = configData.description or \"\",\n                position       = position,\n                rotation       = {0, 180, 0},\n                scale          = {0.35, 1, 0.35},\n                width          = 1000,\n                height         = 1000,\n                font_color     = \"Black\",\n                font_size      = 2000,\n            })\n\n        elseif configData.type == \"input\" then\n            self:createInput({\n                label           = \"\",\n                tooltip        = configData.description or \"\",\n                input_function  = option,\n                function_owner  = self._self,\n                validation      = 2,\n                alignment       = 3,\n                position        = position,\n                rotation        = {0, 180, 0},\n                scale           = {0.35, 1, 0.35},\n                width           = 1500,\n                height          = 1000,\n                font_size       = 1200,\n                font_color      = \"Black\",\n                value           = value,\n            })\n\n        elseif configData.type == \"selection\" then\n            self:createButton({\n                click_function = option,\n                function_owner = self._self,\n                label          = configData.selection[value],\n                tooltip        = configData.description or \"\",\n                position       = position,\n                rotation       = {0, 180, 0},\n                scale          = {0.35, 1, 0.35},\n                width          = 4000,\n                height         = 1000,\n                font_color     = \"Black\",\n                font_size      = 2000,\n            })\n\n        end\n\n        offset = offset + 1\n    end\n\n    self.visible = true\nend\n\nfunction Config:inputEdit(button, object, color, input, stillEditing)\n    if stillEditing then return end\n    if self.config[button] == nil then return end\n\n    local index = self.buttonData[button]\n    local input = tonumber(input)\n\n    if input then\n        local fixedinput = math.max(math.min(input, 10), 1)\n\n        self.config[button] = fixedinput\n        self:push()\n\n        if fixedinput ~= input then\n            self._self.editInput({index = index, value = tostring(self.config[button])})\n        end\n    else\n        self._self.editInput({index = index, value = tostring(self.config[button])})\n    end\nend\n\nfunction Config:toggleCheckbox(button, object, color, alt)\n    if alt then return end\n    if self.config[button] == nil then return end\n\n    local index = self.buttonData[button]\n    self.config[button] = not self.config[button]\n    self._self.editButton({index = index, label = self.config[button] and string.char(10008) or \"\"})\n    self:push()\nend\n\nfunction Config:toggleSelection(button, object, color, alt)\n    if alt then return end\n    if self.config[button] == nil then return end\n\n    local index = self.buttonData[button]\n    self.config[button] = self.config[button] + 1\n    if self.config[button] > #self.configDefinition[button].selection then self.config[button] = 1 end\n    local next = self.configDefinition[button].selection[self.config[button]]\n\n    self._self.editButton({index = index, label = next})\n    self:push()\nend\n\nfunction Config:push()\n    Global.call(\"UpdateGameOptions\", self.config)\nend\n\n-- Wrapper functions\nfunction ToggleConfigPanel(...) return config:toggleConfigPanel(...) end\nfor _, v in ipairs(GameOptionDefinitions) do if v.type == \"input\" then _G[v.id] = function(...) return config:inputEdit(v.id, ...) end end end\nfor _, v in ipairs(GameOptionDefinitions) do if v.type == \"selection\" then _G[v.id] = function(...) return config:toggleSelection(v.id, ...) end end end\nfor _, v in ipairs(GameOptionDefinitions) do if v.type == \"bool\" then _G[v.id] = function(...) return config:toggleCheckbox(v.id, ...) end end end\n\n-- Events\nfunction onLoad(savedData)\n    Global.setTable(\"CONFIG\", CONFIG)\n    config = new(Config, self, savedData)\nend\n\nfunction onSave()\n    if config and config.config then\n        return JSON.encode(config.config or {})\n    end\nend\n\n-- Utils\n-- class (credits sbx320/classlib)\nfunction new(class, ...)\n\tassert(type(class) == \"table\", \"first argument provided to new is not a table\")\n\n\tlocal instance = setmetatable({},\n\t\t{\n\t\t\t__index = class;\n\t\t\t__super = { class };\n\t\t\t__newindex = class.__newindex;\n\t\t\t__call = class.__call;\n\t\t\t__len = class.__len;\n\t\t\t__unm = class.__unm;\n\t\t\t__add = class.__add;\n\t\t\t__sub = class.__sub;\n\t\t\t__mul = class.__mul;\n\t\t\t__div = class.__div;\n\t\t\t__pow = class.__pow;\n\t\t\t__concat = class.__concat;\t\t\n\t\t})\n\n\tif rawget(class, \"constructor\") then rawget(class, \"constructor\")(instance, ...) end\n\tinstance.constructor = false\n\n\treturn instance\nend",
+      "LuaScriptState": "{\"ActionBlocker\":true,\"Autostart\":4,\"AutostartSeconds\":5,\"ColoredTokens\":true,\"MoveSecondChance\":true,\"NextRoundPlayer\":1,\"Scoreboard\":true}",
+      "XmlUI": ""
     },
     {
       "GUID": "f938a2",
@@ -2656,6 +2669,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978796471/14ED0DBD593370733A0309B0950004F33EB9FACA/",
@@ -2708,6 +2722,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978796471/14ED0DBD593370733A0309B0950004F33EB9FACA/",
@@ -2760,6 +2775,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978796471/14ED0DBD593370733A0309B0950004F33EB9FACA/",
@@ -2812,6 +2828,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomAssetbundle": {
         "AssetbundleURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978796471/14ED0DBD593370733A0309B0950004F33EB9FACA/",
@@ -2829,11 +2846,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": 0.00489711575,
-        "posY": 1.472919,
+        "posY": 1.4815,
         "posZ": -29.1501,
-        "rotX": 0.0168698411,
+        "rotX": 0.0,
         "rotY": 179.999878,
-        "rotZ": 0.0798768252,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -2868,6 +2885,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -2926,6 +2944,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Yellow",
       "LuaScript": "",
@@ -2937,11 +2956,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": -22.2894535,
-        "posY": 1.50604737,
+        "posY": 1.4815,
         "posZ": -22.194912,
-        "rotX": 359.955444,
+        "rotX": 0.0,
         "rotY": 225.000381,
-        "rotZ": 0.068411,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -2976,6 +2995,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3034,6 +3054,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Pink",
       "LuaScript": "",
@@ -3081,6 +3102,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Orange",
       "LuaScript": "",
@@ -3128,6 +3150,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "FogColor": "Purple",
       "LuaScript": "",
@@ -3139,11 +3162,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": 22.3711262,
-        "posY": 1.44377816,
+        "posY": 1.4815,
         "posZ": -22.22284,
-        "rotX": 0.06841265,
+        "rotX": 0.0,
         "rotY": 135.000427,
-        "rotZ": 0.0445531346,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -3178,6 +3201,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3200,11 +3224,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": 29.1130028,
-        "posY": 1.4409306,
+        "posY": 1.4815,
         "posZ": 0.026006382,
-        "rotX": 0.07987912,
+        "rotX": 0.0,
         "rotY": 90.0004,
-        "rotZ": 359.983124,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -3239,6 +3263,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3261,11 +3286,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": 22.2845116,
-        "posY": 1.45694125,
+        "posY": 1.4815,
         "posZ": 22.06954,
-        "rotX": 0.04452741,
-        "rotY": 44.98136,
-        "rotZ": 359.93158,
+        "rotX": 0.0,
+        "rotY": 44.9813576,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -3300,6 +3325,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3322,11 +3348,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": 0.04085953,
-        "posY": 1.49003589,
+        "posY": 1.4815,
         "posZ": 29.1497059,
-        "rotX": 359.983124,
+        "rotX": 0.0,
         "rotY": -0.0006679228,
-        "rotZ": 359.920135,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -3361,6 +3387,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3383,11 +3410,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": -29.1020756,
-        "posY": 1.522106,
+        "posY": 1.4815,
         "posZ": 0.0849621,
-        "rotX": 359.920135,
+        "rotX": 0.0,
         "rotY": 269.999939,
-        "rotZ": 0.0168737713,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -3422,6 +3449,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3444,11 +3472,11 @@
       "Name": "Custom_Tile",
       "Transform": {
         "posX": -22.1641483,
-        "posY": 1.51893735,
+        "posY": 1.4815,
         "posZ": 22.1717,
-        "rotX": 359.93158,
+        "rotX": 0.0,
         "rotY": 314.996765,
-        "rotZ": 359.955444,
+        "rotZ": 0.0,
         "scaleX": 1.3598398,
         "scaleY": 1.0,
         "scaleZ": 1.3598398
@@ -3483,6 +3511,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomImage": {
         "ImageURL": "https://steamusercontent-a.akamaihd.net/ugc/2383055195966601919/D818D6B21F64EE6702A21323E2C0F1AAC91BFFDB/",
@@ -3544,9 +3573,11 @@
       "Tooltip": false,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "LuaScript": "function CreateGamemodeSelection()\r\n    local Scale = self.getScale()\r\n    local Bound = self.getBoundsNormalized()\r\n\r\n    self.createButton({\r\n        click_function = \"None\",\r\n        function_owner = Global,\r\n        label          = \"Flip 7\",\r\n        position       = {0, 0.5, 3/Scale.z},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {1/Scale.x, 1, 1/Scale.z},\r\n        width          = 8000,\r\n        height         = 1000,\r\n        color          = {0.9, 0.9, 0.9, 1},\r\n        font_color     = \"Black\",\r\n        font_size      = 700\r\n    })\r\n\r\n    self.createButton({\r\n        click_function = \"StartGame\",\r\n        function_owner = Global,\r\n        label          = \"Start Game\",\r\n        position       = {0, 0.5, -2/Scale.z},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {1/Scale.x, 1, 1/Scale.z},\r\n        width          = 4000,\r\n        height         = 1000,\r\n        color          = {0.6, 0.85, 0.6},\r\n        font_color     = \"Black\",\r\n        font_size      = 700\r\n    })\r\n\r\n    self.createButton({\r\n        click_function  = \"ModeSelUp\",\r\n        label           = \"<\",\r\n        function_owner  = Global,\r\n        width           = 700,\r\n        height          = 1000,\r\n        position        = {-9.3/Scale.x, 0.5, 3/Scale.z},\r\n        scale           = {1/Scale.x, 1, 1/Scale.z},\r\n        font_size       = 549,\r\n        color           = {0.9, 0.9, 0.9, 1},\r\n    })\r\n\r\n    self.createButton({\r\n        click_function  = \"ModeSelDown\",\r\n        label           = \">\",\r\n        function_owner  = Global,\r\n        width           = 700,\r\n        height          = 1000,\r\n        position        = {9.3/Scale.x, 0.5, 3/Scale.z},\r\n        scale           = {1/Scale.x, 1, 1/Scale.z},\r\n        font_size       = 549,\r\n        color           = {0.9, 0.9, 0.9, 1},\r\n    })\r\n\r\n    self.createButton({\r\n        click_function = \"Brutal\",\r\n        function_owner = Global,\r\n        label          = \"\",\r\n        position       = {0, 0.5, 0.5/Scale.z},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {1/Scale.x, 1, 1/Scale.z},\r\n        width          = 6000,\r\n        height         = 1000,\r\n        color          = {0, 0, 0, 0},\r\n        font_color     = {1, 1, 1, 100},\r\n        font_size      = 700\r\n    })\r\nend",
-      "LuaScriptState": ""
+      "LuaScript": "function CreateGamemodeSelection()\n    local Scale = self.getScale()\n    local Bound = self.getBoundsNormalized()\n\n    self.createButton({\n        click_function = \"None\",\n        function_owner = Global,\n        label          = \"Flip 7\",\n        position       = {0, 0.5, 3/Scale.z},\n        rotation       = {0, 180, 0},\n        scale          = {1/Scale.x, 1, 1/Scale.z},\n        width          = 8000,\n        height         = 1000,\n        color          = {0.9, 0.9, 0.9, 1},\n        font_color     = \"Black\",\n        font_size      = 700\n    })\n\n    self.createButton({\n        click_function = \"StartGame\",\n        function_owner = Global,\n        label          = \"Start Game\",\n        position       = {0, 0.5, -2/Scale.z},\n        rotation       = {0, 180, 0},\n        scale          = {1/Scale.x, 1, 1/Scale.z},\n        width          = 4000,\n        height         = 1000,\n        color          = {0.6, 0.85, 0.6},\n        font_color     = \"Black\",\n        font_size      = 700\n    })\n\n    self.createButton({\n        click_function  = \"ModeSelUp\",\n        label           = \"<\",\n        function_owner  = Global,\n        width           = 700,\n        height          = 1000,\n        position        = {-9.3/Scale.x, 0.5, 3/Scale.z},\n        scale           = {1/Scale.x, 1, 1/Scale.z},\n        font_size       = 549,\n        color           = {0.9, 0.9, 0.9, 1},\n    })\n\n    self.createButton({\n        click_function  = \"ModeSelDown\",\n        label           = \">\",\n        function_owner  = Global,\n        width           = 700,\n        height          = 1000,\n        position        = {9.3/Scale.x, 0.5, 3/Scale.z},\n        scale           = {1/Scale.x, 1, 1/Scale.z},\n        font_size       = 549,\n        color           = {0.9, 0.9, 0.9, 1},\n    })\n\n    self.createButton({\n        click_function = \"Brutal\",\n        function_owner = Global,\n        label          = \"\",\n        position       = {0, 0.5, 0.5/Scale.z},\n        rotation       = {0, 180, 0},\n        scale          = {1/Scale.x, 1, 1/Scale.z},\n        width          = 6000,\n        height         = 1000,\n        color          = {0, 0, 0, 0},\n        font_color     = {1, 1, 1, 100},\n        font_size      = 700\n    })\nend",
+      "LuaScriptState": "",
+      "XmlUI": ""
     },
     {
       "GUID": "e7358b",
@@ -3592,20 +3623,22 @@
       "Tooltip": false,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "LuaScript": "function CreateGameButtons()\r\n    local Scale = self.getScale()\r\n    local Bound = self.getBoundsNormalized()\r\n\r\n    self.createButton({\r\n        click_function = \"Hit\",\r\n        function_owner = Global,\r\n        label          = \"Hit\",\r\n        position       = {0, 0.5, 0},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {0.8/Scale.x, 1, 0.8/Scale.z},\r\n        width          = 700*Bound.size.x,\r\n        height         = 700*Bound.size.z,\r\n        color          = {0.6, 0.85, 0.6},\r\n        font_color     = \"Black\",\r\n        font_size      = 900*Bound.size.z\r\n    })\r\n\r\n    self.createButton({\r\n        click_function = \"Stay\",\r\n        function_owner = Global,\r\n        label          = \"Stay\",\r\n        position       = {0, 0.5, -1.5},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {0.8/Scale.x, 1, 0.8/Scale.z},\r\n        width          = 700*Bound.size.x,\r\n        height         = 700*Bound.size.z,\r\n        color          = {0.8, 0.8, 0.8},\r\n        font_color     = \"Black\",\r\n        font_size      = 900*Bound.size.z\r\n    })\r\n\r\n    self.createButton({\r\n        click_function = \"NewRoundCheck\",\r\n        function_owner = Global,\r\n        label          = \"Next Round\",\r\n        position       = {0, 0.5, 5},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {1/Scale.x, 1, 1/Scale.z},\r\n        width          = 4000,\r\n        height         = 1000,\r\n        color          = {0, 0, 0.2, 0.9},\r\n        font_color     = {0.8, 0.8, 0.8, 0.9},\r\n        font_size      = 700,\r\n        tooltip        = \"Update scores, start next round\"\r\n    })\r\n\r\n    self.createButton({\r\n        click_function = \"ResetGame\",\r\n        function_owner = Global,\r\n        label          = \"New Game\",\r\n        position       = {-7, 0.5, -18.25},\r\n        rotation       = {0, 180, 0},\r\n        scale          = {1/Scale.x, 1, 1/Scale.z},\r\n        width          = 4000,\r\n        height         = 1000,\r\n        color          = \"White\",\r\n        font_color     = \"Black\",\r\n        font_size      = 700,\r\n        tooltip        = \"Reset all player points and cards\"\r\n    })\r\nend\r\n\r\nfunction CreateScoreTileUI(params)\r\n    local PlayerData = params[1]\r\n    local isBrutal = params[2]\r\n    local Scale = params[3]\r\n    local Bound = params[4]\r\n\r\n    for _, v in pairs(PlayerData) do\r\n        local scoreTile = v.scoreTile\r\n        local scriptZone = v.scriptZone\r\n        scoreTile.clearButtons()\r\n        scoreTile.clearInputs()\r\n        scriptZone.clearButtons()\r\n\r\n        -- Create round score label\r\n        scoreTile.createButton({\r\n            click_function = \"None\",\r\n            function_owner = self,\r\n            label          = \"0\",\r\n            position       = {-3, 0, 0},\r\n            rotation       = {0, 0, 0},\r\n            scale          = {1, 1, 1},\r\n            width          = 0,\r\n            height         = 0,\r\n            font_size      = 1500,\r\n            color          = \"White\",\r\n            font_color     = \"Grey\",\r\n        })\r\n\r\n        -- Create bust buttons\r\n        scoreTile.createButton({\r\n            click_function = \"Bust\",\r\n            function_owner = Global,\r\n            label          = \"Bust\",\r\n            position       = {0, 0.1, 3/Scale.z},\r\n            rotation       = {0, 0, 0},\r\n            scale          = {1.8/Scale.x, 1, 0.8/Scale.z},\r\n            width          = 650*Bound.size.x,\r\n            height         = 600*Bound.size.z,\r\n            color          = {0.8, 0.6, 0.6},\r\n            font_color     = \"Black\",\r\n            font_size      = 900*Bound.size.z\r\n        })\r\n\r\n        -- Brutal mode buttons (-15 / + 15)\r\n        if isBrutal then\r\n            scoreTile.createButton({\r\n                click_function = \"SetBrutalModeEndScore\",\r\n                function_owner = Global,\r\n                label          = \"\",\r\n                position       = {-(8/Scale.x), 0.1, 3/Scale.z},\r\n                rotation       = {0, 0, 0},\r\n                scale          = {1.8/Scale.x, 1, 0.8/Scale.z},\r\n                width          = 0,\r\n                height         = 0,\r\n                color          = {0, 0, 0, 0},\r\n                font_color     = \"Black\",\r\n                font_size      = 900*Bound.size.z\r\n            })\r\n        end\r\n\r\n        -- Create game score input\r\n        scoreTile.createInput({\r\n            input_function = \"None\",\r\n            function_owner = self,\r\n            validation = 2,\r\n            value      = \"0\",\r\n            alignment  = 3,\r\n            position   = {0, 0.1, 0},\r\n            width      = 800,\r\n            height     = 600,\r\n            rotation   = {0, 0, 0},\r\n            font_size  = 400,\r\n            scale      = {1, 1, 1},\r\n            font_color = {0, 0, 0, 99},\r\n            color      = {1, 1, 1, 0},\r\n            tab        = 2\r\n        })\r\n    end\r\nend\r\n\r\nfunction ResetBrutalButton(PlayerData)\r\n    for _, v in pairs(PlayerData) do\r\n        v.scoreTile.editButton({\r\n            index = 2,\r\n            label = \"\",\r\n            width = 0,\r\n            height = 0\r\n        })\r\n    end\r\nend\r\n\r\nfunction None() end\r\n\r\nfunction AutostartCancel(active)\r\n    self.editButton({\r\n        index       = 2,\r\n        label       = active and \"Cancel\" or \"Next Round\",\r\n        color       = active and {1, 0.2, 0.2, 1} or {0, 0, 0.2, 0.9},\r\n        font_color  = active and \"Black\" or {0.8, 0.8, 0.8, 0.9},\r\n        tooltip     = active and \"Cancel Autostart countdown\" or \"Update scores, start next round\"\r\n    })\r\nend",
-      "LuaScriptState": ""
+      "LuaScript": "function CreateGameButtons()\n    local Scale = self.getScale()\n    local Bound = self.getBoundsNormalized()\n\n    self.createButton({\n        click_function = \"Hit\",\n        function_owner = Global,\n        label          = \"Hit\",\n        position       = {0, 0.5, 0},\n        rotation       = {0, 180, 0},\n        scale          = {0.8/Scale.x, 1, 0.8/Scale.z},\n        width          = 700*Bound.size.x,\n        height         = 700*Bound.size.z,\n        color          = {0.6, 0.85, 0.6},\n        font_color     = \"Black\",\n        font_size      = 900*Bound.size.z\n    })\n\n    self.createButton({\n        click_function = \"Stay\",\n        function_owner = Global,\n        label          = \"Stay\",\n        position       = {0, 0.5, -1.5},\n        rotation       = {0, 180, 0},\n        scale          = {0.8/Scale.x, 1, 0.8/Scale.z},\n        width          = 700*Bound.size.x,\n        height         = 700*Bound.size.z,\n        color          = {0.8, 0.8, 0.8},\n        font_color     = \"Black\",\n        font_size      = 900*Bound.size.z\n    })\n\n    self.createButton({\n        click_function = \"NewRoundCheck\",\n        function_owner = Global,\n        label          = \"Next Round\",\n        position       = {0, 0.5, 5},\n        rotation       = {0, 180, 0},\n        scale          = {1/Scale.x, 1, 1/Scale.z},\n        width          = 4000,\n        height         = 1000,\n        color          = {0, 0, 0.2, 0.9},\n        font_color     = {0.8, 0.8, 0.8, 0.9},\n        font_size      = 700,\n        tooltip        = \"Update scores, start next round\"\n    })\n\n    self.createButton({\n        click_function = \"ResetGame\",\n        function_owner = Global,\n        label          = \"New Game\",\n        position       = {-7, 0.5, -18.25},\n        rotation       = {0, 180, 0},\n        scale          = {1/Scale.x, 1, 1/Scale.z},\n        width          = 4000,\n        height         = 1000,\n        color          = \"White\",\n        font_color     = \"Black\",\n        font_size      = 700,\n        tooltip        = \"Reset all player points and cards\"\n    })\nend\n\nfunction CreateScoreTileUI(params)\n    local PlayerData = params[1]\n    local isBrutal = params[2]\n    local Scale = params[3]\n    local Bound = params[4]\n\n    for _, v in pairs(PlayerData) do\n        local scoreTile = v.scoreTile\n        local scriptZone = v.scriptZone\n        scoreTile.clearButtons()\n        scoreTile.clearInputs()\n        scriptZone.clearButtons()\n\n        -- Create round score label\n        scoreTile.createButton({\n            click_function = \"None\",\n            function_owner = self,\n            label          = \"0\",\n            position       = {-3, 0, 0},\n            rotation       = {0, 0, 0},\n            scale          = {1, 1, 1},\n            width          = 0,\n            height         = 0,\n            font_size      = 1500,\n            color          = \"White\",\n            font_color     = \"Grey\",\n        })\n\n        -- Create bust buttons\n        scoreTile.createButton({\n            click_function = \"Bust\",\n            function_owner = Global,\n            label          = \"Bust\",\n            position       = {0, 0.1, 3/Scale.z},\n            rotation       = {0, 0, 0},\n            scale          = {1.8/Scale.x, 1, 0.8/Scale.z},\n            width          = 650*Bound.size.x,\n            height         = 600*Bound.size.z,\n            color          = {0.8, 0.6, 0.6},\n            font_color     = \"Black\",\n            font_size      = 900*Bound.size.z\n        })\n\n        -- Brutal mode buttons (-15 / + 15)\n        if isBrutal then\n            scoreTile.createButton({\n                click_function = \"SetBrutalModeEndScore\",\n                function_owner = Global,\n                label          = \"\",\n                position       = {-(8/Scale.x), 0.1, 3/Scale.z},\n                rotation       = {0, 0, 0},\n                scale          = {1.8/Scale.x, 1, 0.8/Scale.z},\n                width          = 0,\n                height         = 0,\n                color          = {0, 0, 0, 0},\n                font_color     = \"Black\",\n                font_size      = 900*Bound.size.z\n            })\n        end\n\n        -- Create game score input\n        scoreTile.createInput({\n            input_function = \"None\",\n            function_owner = self,\n            validation = 2,\n            value      = \"0\",\n            alignment  = 3,\n            position   = {0, 0.1, 0},\n            width      = 800,\n            height     = 600,\n            rotation   = {0, 0, 0},\n            font_size  = 400,\n            scale      = {1, 1, 1},\n            font_color = {0, 0, 0, 99},\n            color      = {1, 1, 1, 0},\n            tab        = 2\n        })\n    end\nend\n\nfunction ResetBrutalButton(PlayerData)\n    for _, v in pairs(PlayerData) do\n        v.scoreTile.editButton({\n            index = 2,\n            label = \"\",\n            width = 0,\n            height = 0\n        })\n    end\nend\n\nfunction None() end\n\nfunction AutostartCancel(active)\n    self.editButton({\n        index       = 2,\n        label       = active and \"Cancel\" or \"Next Round\",\n        color       = active and {1, 0.2, 0.2, 1} or {0, 0, 0.2, 0.9},\n        font_color  = active and \"Black\" or {0.8, 0.8, 0.8, 0.9},\n        tooltip     = active and \"Cancel Autostart countdown\" or \"Update scores, start next round\"\n    })\nend",
+      "LuaScriptState": "",
+      "XmlUI": ""
     },
     {
       "GUID": "606554",
       "Name": "Custom_PDF",
       "Transform": {
-        "posX": -34.3293648,
-        "posY": 1.49999881,
-        "posZ": 29.5191612,
-        "rotX": -1.85212366E-06,
-        "rotY": 179.9867,
-        "rotZ": 2.464302E-06,
+        "posX": -34.3293839,
+        "posY": 1.49999809,
+        "posZ": 29.5192013,
+        "rotX": -4.31571061E-06,
+        "rotY": 179.986938,
+        "rotZ": 1.88151319E-06,
         "scaleX": 1.19602633,
         "scaleY": 1.0,
         "scaleZ": 1.19602633
@@ -3636,6 +3669,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomPDF": {
         "PDFUrl": "https://steamusercontent-a.akamaihd.net/ugc/35572915122173628/9C79912077C2F0DE6A50655BFDC32DC37BA3DBC6/",
@@ -3655,7 +3689,7 @@
         "posY": 0.3,
         "posZ": -17.4,
         "rotX": 0.0,
-        "rotY": 45.0,
+        "rotY": 45.0000038,
         "rotZ": 0.0,
         "scaleX": 13.5,
         "scaleY": 5.1,
@@ -3688,6 +3722,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -3734,6 +3769,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -3780,6 +3816,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -3826,6 +3863,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -3872,6 +3910,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -3885,7 +3924,7 @@
         "posY": 0.3,
         "posZ": 17.3,
         "rotX": 0.0,
-        "rotY": 225.0,
+        "rotY": 224.999985,
         "rotZ": 0.0,
         "scaleX": 13.5,
         "scaleY": 5.1,
@@ -3918,6 +3957,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -3964,6 +4004,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -4010,6 +4051,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -4056,6 +4098,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "LuaScript": "",
       "LuaScriptState": "",
@@ -4101,9 +4144,8 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "MaterialIndex": -1,
-      "MeshIndex": -1,
       "LuaScript": "",
       "LuaScriptState": "",
       "XmlUI": "",
@@ -9855,9 +9897,8 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "MaterialIndex": -1,
-      "MeshIndex": -1,
       "LuaScript": "",
       "LuaScriptState": "",
       "XmlUI": "",
@@ -14877,9 +14918,8 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "MaterialIndex": -1,
-      "MeshIndex": -1,
       "LuaScript": "",
       "LuaScriptState": "",
       "XmlUI": "",
@@ -14986,9 +15026,8 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "MaterialIndex": -1,
-      "MeshIndex": -1,
       "LuaScript": "",
       "LuaScriptState": "",
       "XmlUI": "",
@@ -15095,9 +15134,8 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
-      "MaterialIndex": -1,
-      "MeshIndex": -1,
       "LuaScript": "",
       "LuaScriptState": "",
       "XmlUI": "",
@@ -15168,12 +15206,12 @@
       "GUID": "4597c4",
       "Name": "Custom_PDF",
       "Transform": {
-        "posX": -34.3346,
-        "posY": 1.49999809,
-        "posZ": 24.5392952,
-        "rotX": -3.308785E-07,
-        "rotY": 179.9987,
-        "rotZ": 1.78312587E-06,
+        "posX": -34.33462,
+        "posY": 1.49999845,
+        "posZ": 24.53932,
+        "rotX": -3.719536E-07,
+        "rotY": 179.998444,
+        "rotZ": 5.27061275E-06,
         "scaleX": 1.19,
         "scaleY": 1.0,
         "scaleZ": 1.19
@@ -15204,6 +15242,7 @@
       "Tooltip": true,
       "GridProjection": false,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomPDF": {
         "PDFUrl": "https://steamusercontent-a.akamaihd.net/ugc/13592055740458703854/6FB415A29E3136742FC54E0C7F4F60F55574FC4D/",
@@ -15222,9 +15261,9 @@
         "posX": 0.0,
         "posY": -9.0,
         "posZ": 0.0,
-        "rotX": 359.983124,
-        "rotY": -0.00189453643,
-        "rotZ": 359.920135,
+        "rotX": 0.0,
+        "rotY": 0.0,
+        "rotZ": 0.0,
         "scaleX": 1.8,
         "scaleY": 1.0,
         "scaleZ": 1.8
@@ -15255,6 +15294,7 @@
       "Tooltip": true,
       "GridProjection": true,
       "HideWhenFaceDown": false,
+      "HiddenSilhouette": false,
       "Hands": false,
       "CustomMesh": {
         "MeshURL": "https://steamusercontent-a.akamaihd.net/ugc/879750610978796176/4A5A65543B98BCFBF57E910D06EC984208223D38/",
